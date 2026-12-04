@@ -1,5 +1,5 @@
 outs:
-- md5: 12569203b6129f6b278c889d2988f778
-  size: 4516244
+- md5: deeb3fd447efdcaa5e6f8529dc4af1b7
+  size: 4525384
   hash: md5
   path: rankings_history.csv
