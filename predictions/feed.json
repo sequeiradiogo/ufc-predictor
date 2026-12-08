@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-04T20:15Z",
+  "generated_at": "2026-12-08T01:01Z",
   "finish_names": [
     "Decision",
     "KO/TKO",
@@ -929,19 +929,138 @@
   },
   "track_record": {
     "since": "2026-10-24",
-    "events": 5,
-    "fights": 55,
-    "model_acc": 0.5818,
-    "fights_with_odds": 53,
-    "model_acc_with_odds": 0.6038,
-    "favorite_acc": 0.7358,
+    "events": 6,
+    "fights": 64,
+    "model_acc": 0.6094,
+    "fights_with_odds": 62,
+    "model_acc_with_odds": 0.629,
+    "favorite_acc": 0.7258,
     "min_confidence": 0.55,
-    "model_pl": -0.03,
-    "model_staked": 54.0,
-    "model_roi": -0.0006,
-    "favorite_roi": 0.0881
+    "model_pl": 1.07,
+    "model_staked": 61.0,
+    "model_roi": 0.0175,
+    "favorite_roi": 0.0963
   },
   "events": [
+    {
+      "date": "2026-12-05",
+      "name": "UFC Fight Night: Adesanya vs. Magomedov",
+      "model_ok": 7,
+      "n": 9,
+      "fav_model_ok": 7,
+      "fav_ok": 6,
+      "fav_n": 9,
+      "fights": [
+        {
+          "red_name": "Ian Machado Garry",
+          "blue_name": "Yaroslav Amosov",
+          "pick": "Ian Machado Garry",
+          "confidence": 0.502,
+          "odds": [
+            -152,
+            128
+          ],
+          "result": "Ian Machado Garry (KO R4)",
+          "correct": true
+        },
+        {
+          "red_name": "Levan Chokheli",
+          "blue_name": "Islam Dulatov",
+          "pick": "Levan Chokheli",
+          "confidence": 0.519,
+          "odds": [
+            148,
+            -176
+          ],
+          "result": "Levan Chokheli (Dec (Split))",
+          "correct": true
+        },
+        {
+          "red_name": "Magomed Tuchalov",
+          "blue_name": "Ion Cutelaba",
+          "pick": "Magomed Tuchalov",
+          "confidence": 0.802,
+          "odds": [
+            -194,
+            162
+          ],
+          "result": "Magomed Tuchalov (Dec (Split))",
+          "correct": true
+        },
+        {
+          "red_name": "Bruno Silva",
+          "blue_name": "Jafel Filho",
+          "pick": "Jafel Filho",
+          "confidence": 0.755,
+          "odds": [
+            126,
+            -148
+          ],
+          "result": "Jafel Filho (Sub R1)",
+          "correct": true
+        },
+        {
+          "red_name": "Marco Tulio",
+          "blue_name": "JunYong Park",
+          "pick": "Marco Tulio",
+          "confidence": 0.715,
+          "odds": [
+            -194,
+            162
+          ],
+          "result": "JunYong Park (Dec (Split))",
+          "correct": false
+        },
+        {
+          "red_name": "Pavel Andrusca",
+          "blue_name": "Mahammadali Osmanli",
+          "pick": "Pavel Andrusca",
+          "confidence": 0.812,
+          "odds": [
+            -142,
+            120
+          ],
+          "result": "Pavel Andrusca (Dec (Split))",
+          "correct": true
+        },
+        {
+          "red_name": "Abdul Hussein",
+          "blue_name": "Hecher Sosa",
+          "pick": "Abdul Hussein",
+          "confidence": 0.709,
+          "odds": [
+            -215,
+            180
+          ],
+          "result": "Abdul Hussein (Dec)",
+          "correct": true
+        },
+        {
+          "red_name": "Luke Riley",
+          "blue_name": "Gabriel Santos",
+          "pick": "Luke Riley",
+          "confidence": 0.799,
+          "odds": [
+            -136,
+            116
+          ],
+          "result": "Luke Riley (Dec)",
+          "correct": true
+        },
+        {
+          "red_name": "Mateusz Rebecki",
+          "blue_name": "Elves Brener",
+          "pick": "Mateusz Rebecki",
+          "confidence": 0.57,
+          "odds": [
+            -136,
+            116
+          ],
+          "result": "Elves Brener (KO R2)",
+          "correct": false
+        }
+      ]
+    },
     {
       "date": "2026-11-21",
       "name": "UFC Fight Night: Prochazka vs. Stirling",

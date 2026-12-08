@@ -1,8 +1,12 @@
 # UFC Fight Night: Adesanya vs. Magomedov -- December 5, 2026
 
-Model: Ensemble (Soft Vote) | Generated: 2026-11-27
+Model: Ensemble (Soft Vote) | Generated: 2026-11-27 | Scored: 2026-12-08
 
 Fighters making their UFC debut were excluded (no historical stats in DB).
+
+**Result: 7/9 (77.8%)**
+*High-confidence (>=55%) picks: 5/7 (71.4%)*
+*Bookmaker favorite: 6/9 (66.7%) vs model 7/9 (77.8%) on the same fights*
 
 > Interactive fighter comparison: [2026-12-05-ufc-fight-night-adesanya-vs-magomedov.html](./2026-12-05-ufc-fight-night-adesanya-vs-magomedov.html)
 
@@ -10,21 +14,46 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 
 ## Predictions
 
-| Fight | Predicted Winner | Confidence | Likely Method |
-|---|---|---|---|
-| Israel Adesanya vs Shara Magomedov | Shara Magomedov | 74.2% | Decision (56%) / KO/TKO (41%) |
-| Ian Machado Garry vs Yaroslav Amosov | Ian Machado Garry | 50.2% | Decision (48%) / KO/TKO (39%) |
-| Serghei Spivac vs Mario Pinto | Mario Pinto | 96.5% | Decision (51%) / KO/TKO (34%) |
-| Levan Chokheli vs Islam Dulatov | Levan Chokheli | 51.9% | KO/TKO (52%) / Decision (39%) |
-| Magomed Tuchalov vs Ion Cutelaba | Magomed Tuchalov | 80.2% | KO/TKO (39%) / Submission (34%) |
-| Bruno Silva vs Jafel Filho | Jafel Filho | 75.5% | Submission (38%) / Decision (34%) |
-| Marco Tulio vs JunYong Park | Marco Tulio | 71.5% | KO/TKO (44%) / Decision (38%) |
-| Pavel Andrusca vs Mahammadali Osmanli | Pavel Andrusca | 81.2% | Decision (64%) / Submission (18%) |
-| Abdul Hussein vs Hecher Sosa | Abdul Hussein | 70.9% | Decision (46%) / KO/TKO (40%) |
-| Luke Riley vs Gabriel Santos | Luke Riley | 79.9% | KO/TKO (48%) / Decision (40%) |
-| Mateusz Rebecki vs Elves Brener | Mateusz Rebecki | 57.0% | Decision (43%) / KO/TKO (35%) |
+| Fight | Predicted Winner | Confidence | Likely Method | Odds (Red / Blue) | Actual Result | Correct? |
+|---|---|---|---|---|---|---|
+| Israel Adesanya vs Shara Magomedov | Shara Magomedov | 74.2% | Decision (56%) / KO/TKO (41%) | N/A / N/A | ? | ? |
+| Ian Machado Garry vs Yaroslav Amosov | Ian Machado Garry | 50.2% | Decision (48%) / KO/TKO (39%) | -152 / +128 | Ian Machado Garry (KO R4) | YES |
+| Serghei Spivac vs Mario Pinto | Mario Pinto | 96.5% | Decision (51%) / KO/TKO (34%) | N/A / N/A | ? | ? |
+| Levan Chokheli vs Islam Dulatov | Levan Chokheli | 51.9% | KO/TKO (52%) / Decision (39%) | +148 / -176 | Levan Chokheli (Dec (Split)) | YES |
+| Magomed Tuchalov vs Ion Cutelaba | Magomed Tuchalov | 80.2% | KO/TKO (39%) / Submission (34%) | -194 / +162 | Magomed Tuchalov (Dec (Split)) | YES |
+| Bruno Silva vs Jafel Filho | Jafel Filho | 75.5% | Submission (38%) / Decision (34%) | +126 / -148 | Jafel Filho (Sub R1) | YES |
+| Marco Tulio vs JunYong Park | Marco Tulio | 71.5% | KO/TKO (44%) / Decision (38%) | -194 / +162 | JunYong Park (Dec (Split)) | NO |
+| Pavel Andrusca vs Mahammadali Osmanli | Pavel Andrusca | 81.2% | Decision (64%) / Submission (18%) | -142 / +120 | Pavel Andrusca (Dec (Split)) | YES |
+| Abdul Hussein vs Hecher Sosa | Abdul Hussein | 70.9% | Decision (46%) / KO/TKO (40%) | -215 / +180 | Abdul Hussein (Dec) | YES |
+| Luke Riley vs Gabriel Santos | Luke Riley | 79.9% | KO/TKO (48%) / Decision (40%) | -136 / +116 | Luke Riley (Dec) | YES |
+| Mateusz Rebecki vs Elves Brener | Mateusz Rebecki | 57.0% | Decision (43%) / KO/TKO (35%) | -136 / +116 | Elves Brener (KO R2) | NO |
 
 ---
+
+## Post-Event Summary
+
+- Fights predicted: 11
+- Correct: 7/9 (77.8%)
+- High-confidence (>=55%) picks: 5/7 (71.4%)
+- Bookmaker favorite on the same 9 fights: 6/9 (66.7%) -- model 7/9 (77.8%)
+- Model picked against the favorite in 1 fight(s), right in 1
+- Always backing the favorite (EUR 1 on all 9 fights with odds): +EUR 0.76 on EUR 9 staked (+8.4% ROI)
+
+### P/L (EUR 1 flat on picks >=55% confidence)
+
+| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+|---|---|---|---|---|---|---|
+| Magomed Tuchalov vs Ion Cutelaba | Magomed Tuchalov | 1.51 | Win | +EUR 0.51 | Magomed Tuchalov (1.51) | +EUR 0.51 |
+| Bruno Silva vs Jafel Filho | Jafel Filho | 1.68 | Win | +EUR 0.68 | Jafel Filho (1.68) | +EUR 0.68 |
+| Marco Tulio vs JunYong Park | Marco Tulio | 1.51 | Loss | -EUR 1.00 | Marco Tulio (1.51) | -EUR 1.00 |
+| Pavel Andrusca vs Mahammadali Osmanli | Pavel Andrusca | 1.70 | Win | +EUR 0.70 | Pavel Andrusca (1.70) | +EUR 0.70 |
+| Abdul Hussein vs Hecher Sosa | Abdul Hussein | 1.47 | Win | +EUR 0.47 | Abdul Hussein (1.47) | +EUR 0.47 |
+| Luke Riley vs Gabriel Santos | Luke Riley | 1.74 | Win | +EUR 0.74 | Luke Riley (1.74) | +EUR 0.74 |
+| Mateusz Rebecki vs Elves Brener | Mateusz Rebecki | 1.74 | Loss | -EUR 1.00 | Mateusz Rebecki (1.74) | -EUR 1.00 |
+
+**Net P/L: +EUR 1.10 on EUR 7 staked (+15.7% ROI)**
+
+**Favorite on the same fights: +EUR 1.10 on EUR 7 staked (+15.7% ROI)**
 
 ## Raw Model Output
 
