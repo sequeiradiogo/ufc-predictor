@@ -233,6 +233,14 @@ OPP_PSEUDO_FIGHTS = 3.0
 OPP_FEATURES = ("ext_opp_elo", "ext_win_opp_elo", "ext_opp_win_rate", "mma_elo")
 
 
+def missing_inputs() -> list[Path]:
+    """The ESPN CSVs that are absent. Every loader here treats a missing file as
+    "no history", so without them the pre-UFC features silently become their
+    no-history values at inference. They are versioned with DVC since 2026-12
+    (issue #70): a checkout without `dvc pull` doesn't have them."""
+    return [p for p in (DWCS_CSV, MAP_CSV, CAREER_CSV, OPP_BOUTS_CSV) if not p.exists()]
+
+
 def graph_bouts(career: pd.DataFrame | None = None, ufc_bouts: pd.DataFrame | None = None,
                 opp_csv: Path = OPP_BOUTS_CSV, career_csv: Path = CAREER_CSV,
                 dwcs_csv: Path = DWCS_CSV, map_csv: Path = MAP_CSV) -> pd.DataFrame:

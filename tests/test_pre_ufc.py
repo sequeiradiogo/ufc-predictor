@@ -144,6 +144,21 @@ class TestCachedFetcher:
         assert f.get(self.COMP + "?lang=en&region=us") == {"old": 2}
         assert calls == []
 
+
+class TestMissingInputs:
+    """Missing ESPN CSVs silently zero the pre-UFC features, so predict_event.py
+    checks for them (they are pulled with DVC since issue #70 phase 2)."""
+
+    def test_reports_each_missing_file(self, tmp_path, monkeypatch):
+        names = {"DWCS_CSV": "espn_dwcs_fights.csv", "MAP_CSV": "espn_fighter_map.csv",
+                 "CAREER_CSV": "espn_career_fights.csv", "OPP_BOUTS_CSV": "espn_opponent_bouts.csv"}
+        for attr, name in names.items():
+            monkeypatch.setattr(pre_ufc, attr, tmp_path / name)
+        assert len(pre_ufc.missing_inputs()) == 4
+        for name in names.values():
+            (tmp_path / name).write_text("x", encoding="utf-8")
+        assert pre_ufc.missing_inputs() == []
+
 CAREER = pd.DataFrame([
     ("A", "2018-01-01", "other", "W", "KO/TKO"),
     ("A", "2018-06-01", "lfa", "L", "TKO (Punches)"),

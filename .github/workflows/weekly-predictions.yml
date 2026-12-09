@@ -34,8 +34,10 @@ jobs:
           pip install "dvc[s3]==3.67.1"
           playwright install chromium --with-deps
 
-      - name: Pull DBs, rankings and prod models from R2
-        run: dvc pull db/ufc_ufcstats.db db/ufc_v2.db raw_data/rankings_history.csv models_v1_prod
+      # The espn_*.csv files feed the pre-UFC features at inference (ml/pre_ufc.py);
+      # predict_event.py refuses to run without them.
+      - name: Pull DBs, rankings, ESPN CSVs and prod models from R2
+        run: dvc pull db/ufc_ufcstats.db db/ufc_v2.db raw_data/rankings_history.csv raw_data/espn_dwcs_fights.csv raw_data/espn_fighter_map.csv raw_data/espn_career_fights.csv raw_data/espn_opponent_bouts.csv models_v1_prod
 
       - name: Refresh live rankings snapshot
         id: refresh_rankings

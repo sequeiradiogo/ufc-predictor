@@ -49,12 +49,12 @@ cd ufc-predictor
 pip install -r requirements.txt
 ```
 
-**Data (databases, rankings history, trained models) is versioned with [DVC](https://dvc.org) in a private Cloudflare R2 bucket** -- see [Data storage](#data-storage). With access to the bucket:
+**Data (databases, rankings history, source CSVs, trained models) is versioned with [DVC](https://dvc.org) in a private Cloudflare R2 bucket** -- see [Data storage](#data-storage). With access to the bucket:
 ```bash
 pip install "dvc[s3]==3.67.1"
 dvc remote modify --local r2 access_key_id     "<R2 access key id>"
 dvc remote modify --local r2 secret_access_key "<R2 secret access key>"
-dvc pull db/ufc_ufcstats.db db/ufc_v2.db raw_data/rankings_history.csv models_v1_prod
+dvc pull db/ufc_ufcstats.db db/ufc_v2.db raw_data/rankings_history.csv raw_data/espn_dwcs_fights.csv raw_data/espn_fighter_map.csv raw_data/espn_career_fights.csv raw_data/espn_opponent_bouts.csv models_v1_prod
 ```
 Without it, the UFCStats DB can be rebuilt from scratch with `scripts/scrape_history.py` (overnight) and the rest of the pipeline below.
 
@@ -204,7 +204,7 @@ ufc-predictor/
 ├── models_v1/                    -- v1 eval-tier model artifacts (gitignored, download from Release)
 ├── models_v1_prod/               -- Production models (100% training data; gitignored, download from Release)
 ├── predictions/                  -- Weekly prediction outputs (MD + HTML)
-├── raw_data/ufc-master.csv       -- Source CSV (2,330 fighters, 7,476 fights)
+├── raw_data/ufc-master.csv       -- Source CSV (versioned with DVC; 2,330 fighters, 7,476 fights)
 │
 └── tests/                        -- Unit + integration tests
 ```
@@ -246,7 +246,7 @@ The pipeline is fully reproducible -- rebuild the DB from scratch with `scripts/
 
 ## Data storage
 
-Trained model artifacts (`.joblib`, up to ~27MB each), the SQLite databases, the rankings history and the raw ESPN response cache are not committed to git -- binary artifacts don't diff, so committing a new copy on every retrain would bloat the repo's history indefinitely. They are versioned with DVC: git tracks a small `.dvc` file per artifact, and the content lives in a private Cloudflare R2 bucket, so `git checkout <commit> && dvc pull` restores exactly the data a given commit used. The code and the predictions stay public. `monthly-refresh.yml` pushes each retrain's artifacts to R2 and commits their `.dvc` files.
+Trained model artifacts (`.joblib`, up to ~27MB each), the SQLite databases, the rankings history, the source CSVs (`ufc-master.csv` and the ESPN `espn_*.csv` files, since 2026-12) and the raw ESPN response cache are not committed to git -- binary artifacts don't diff and the CSVs change every month, so committing a new copy on every refresh would bloat the repo's history indefinitely. They are versioned with DVC: git tracks a small `.dvc` file per artifact, and the content lives in a private Cloudflare R2 bucket, so `git checkout <commit> && dvc pull` restores exactly the data a given commit used. The code and the predictions stay public. `monthly-refresh.yml` pushes each retrain's artifacts to R2 and commits their `.dvc` files.
 
 ## License
 
