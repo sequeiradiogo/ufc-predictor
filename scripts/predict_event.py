@@ -19,7 +19,7 @@ import json
 import re
 import sqlite3
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -510,6 +510,25 @@ def build_markdown(
     return "\n".join(lines)
 
 
+def in_run_week(event_date: date, today: date) -> bool:
+    """True if the event is between today and the coming Sunday (inclusive).
+
+    The weekly workflow runs on Fridays and must only predict that weekend's
+    event. Until 2026-12 it predicted whatever came next: on 2026-11-27, with no
+    event that weekend, it published the 2026-12-05 card 8 days early with the
+    pre-retrain models, and a later card change left two predictions for one event.
+    """
+    sunday = today + timedelta(days=(6 - today.weekday()) % 7)
+    return today <= event_date <= sunday
+
+
+def existing_predictions(event_date: str) -> list[Path]:
+    """Prediction folders already written for an event on *event_date*. Matched by
+    date, not by slug: the slug carries the main event's names, which change when
+    a fighter is replaced."""
+    return sorted(p for p in PREDICTIONS_DIR.glob(f"{event_date}-*") if p.is_dir())
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main() -> None:
@@ -520,7 +539,10 @@ def main() -> None:
     parser.add_argument("--output", default=None,
                         help="Output .md path (default: predictions/<slug>.md)")
     parser.add_argument("--skip-existing", action="store_true",
-                        help="Exit 0 without regenerating if predictions for this event already exist")
+                        help="Exit 0 without regenerating if predictions for this event's date already exist")
+    parser.add_argument("--any-date", action="store_true",
+                        help="Predict the next event even if it is after the coming Sunday "
+                             "(by default only an event between today and Sunday is predicted)")
     args = parser.parse_args()
 
     log.info("Scraping next upcoming event from UFCStats...")
@@ -532,11 +554,17 @@ def main() -> None:
     print(f"\nEvent: {event['name']}  ({event['date']})")
     print(f"Fights on card: {len(event['fights'])}\n")
 
+    if not args.any_date and not in_run_week(date.fromisoformat(event["date"]), date.today()):
+        print(f"No event between today and Sunday (next: {event['date']}) -- nothing to predict. "
+              "Use --any-date to predict it anyway.")
+        sys.exit(0)
+
     # Before predicting the card, not after: nothing would be written anyway
     if args.skip_existing and not args.output:
-        slug = _event_slug(event["name"], event["date"])
-        if (PREDICTIONS_DIR / slug).exists():
-            print(f"Predictions already exist for {slug} -- skipping (--skip-existing).")
+        existing = existing_predictions(event["date"])
+        if existing:
+            print(f"Predictions already exist for {event['date']} ({existing[0].name}) -- "
+                  "skipping (--skip-existing).")
             sys.exit(0)
 
     if not event["fights"]:
