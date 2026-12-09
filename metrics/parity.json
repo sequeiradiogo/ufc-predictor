@@ -1,0 +1,8 @@
+{
+  "fights": 43,
+  "win_features": 76,
+  "min_match": 1.0,
+  "mean_match": 1.0,
+  "features_below_threshold": 0,
+  "threshold": 0.9
+}

@@ -1,6 +1,0 @@
-outs:
-- md5: 400422ea52c393371265065c3f502dce.dir
-  size: 12895935
-  nfiles: 17
-  hash: md5
-  path: models_v1_prod

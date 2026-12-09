@@ -39,7 +39,9 @@ jobs:
           pip install "dvc[s3]==3.67.1"
           playwright install chromium --with-deps
 
-      # The models are not pulled: they are retrained below. Neither is the ESPN
+      # ufc-master.csv and ufc_v2.db are outputs of the dvc.yaml enrich stage but
+      # are updated in place (persist), so they are pulled too. The models are
+      # not: the train stage rebuilds them. Neither is the ESPN
       # response cache (raw_data/espn_cache.tar.gz): the incremental ESPN scrape
       # only fetches fighters not stored yet, so it doesn't need it.
       - name: Pull DBs, rankings and source CSVs from R2
@@ -85,63 +87,42 @@ jobs:
           python scripts/scrape_espn_careers.py
           python scripts/scrape_espn_careers.py --opponents
 
-      - name: Enrich v1 CSV
+      # The scraped sources can't be reproduced, so they are versioned as plain
+      # data (.dvc files); everything derived from them is the dvc.yaml pipeline.
+      - name: Version the scraped sources with DVC
+        if: ${{ inputs.dry_run != true }}
+        run: dvc add db/ufc_ufcstats.db raw_data/rankings_history.csv raw_data/espn_dwcs_fights.csv raw_data/espn_fighter_map.csv raw_data/espn_career_fights.csv raw_data/espn_opponent_bouts.csv
+
+      # dvc.yaml (issue #70 phase 3): enrich -> features -> train -> evaluate ->
+      # validate -> parity. validate (issue #67: a trial retrain on data up to 3
+      # months ago, scored against the closing line; also the #76 V2 shadow) and
+      # parity (live features vs training) are gates: if either fails, dvc repro
+      # exits 1 and nothing below runs -- nothing is uploaded or committed.
+      # dvc.lock records the hash of every input and output of this run.
+      - name: Run the pipeline (dvc repro)
         if: ${{ inputs.dry_run != true }}
         run: |
-          python scripts/add_defensive_stats_to_csv.py
-          python scripts/add_rankings_to_csv.py
-          python scripts/rebuild_career_stats.py
-          python scripts/add_computed_features_to_csv.py
+          dvc repro
+          {
+            echo "## Metrics vs the previous refresh"
+            dvc metrics diff --md --all
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Rebuild mdabbert DB and v1 feature CSV
+      # New data versions go to R2 *before* the commit: a pushed dvc.lock / .dvc
+      # file must never point at data the bucket doesn't have. Unchanged files
+      # keep their hash and are not uploaded again.
+      - name: Push data and pipeline outputs to R2
         if: ${{ inputs.dry_run != true }}
-        run: |
-          python db/ingest_mdabbert.py --csv raw_data/ufc-master.csv --db db/ufc_v2.db
-          python ml/ML_data_preparation_v1.py
-
-      - name: Retrain v1 models
-        if: ${{ inputs.dry_run != true }}
-        run: |
-          python ml/train_v1_models.py
-          python ml/train_v1_models.py --prod
-          python ml/finish_type_model.py
-          python ml/finish_type_model.py --prod
-
-      # Replays the retrain on data up to 3 months ago (temp dir, live tiers
-      # untouched) and scores the trial prod ensemble on the held-out fights
-      # against the closing line (issue #67) -- fails before anything is
-      # committed or uploaded if the retrain is clearly broken. Report in the
-      # job summary and shipped in models_v1_prod.tar.gz.
-      # It also shadow-scores the V2 prod design on the same fights (issue #76,
-      # never gates) and appends the new ones to the tracked history CSV.
-      - name: Validate prod retrain out of sample
-        if: ${{ inputs.dry_run != true }}
-        run: python scripts/validate_prod_retrain.py --report models_v1_prod/prod_validation.json --shadow-history analytics/reports/prod_v2_shadow.csv
-
-      # Replays predict.py on the last events and compares every win-model
-      # feature with its training value -- fails (before anything is committed
-      # or uploaded) if live inference no longer builds what was trained on.
-      - name: Check live-inference feature parity
-        if: ${{ inputs.dry_run != true }}
-        run: python scripts/check_live_parity.py --events 4 --min-match 0.9
-
-      # New data versions go to R2 *before* the commit: a pushed .dvc file must
-      # never point at data the bucket doesn't have. Unchanged files keep their
-      # hash and are not uploaded again.
-      - name: Version DBs, rankings, source CSVs and models with DVC (push to R2)
-        if: ${{ inputs.dry_run != true }}
-        run: |
-          dvc add db/ufc_ufcstats.db db/ufc_v2.db raw_data/rankings_history.csv raw_data/ufc-master.csv raw_data/espn_dwcs_fights.csv raw_data/espn_fighter_map.csv raw_data/espn_career_fights.csv raw_data/espn_opponent_bouts.csv models_v1 models_v1_prod
-          dvc push db/ufc_ufcstats.db db/ufc_v2.db raw_data/rankings_history.csv raw_data/ufc-master.csv raw_data/espn_dwcs_fights.csv raw_data/espn_fighter_map.csv raw_data/espn_career_fights.csv raw_data/espn_opponent_bouts.csv models_v1 models_v1_prod
+        run: dvc push db/ufc_ufcstats.db raw_data/rankings_history.csv raw_data/espn_dwcs_fights.csv raw_data/espn_fighter_map.csv raw_data/espn_career_fights.csv raw_data/espn_opponent_bouts.csv enrich features train
 
       - name: Commit updated artifacts
         if: ${{ inputs.dry_run != true }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add analytics/reports/prod_v2_shadow.csv
-          git add db/ufc_ufcstats.db.dvc db/ufc_v2.db.dvc raw_data/rankings_history.csv.dvc models_v1.dvc models_v1_prod.dvc
-          git add raw_data/ufc-master.csv.dvc raw_data/espn_dwcs_fights.csv.dvc raw_data/espn_fighter_map.csv.dvc raw_data/espn_career_fights.csv.dvc raw_data/espn_opponent_bouts.csv.dvc
+          git add dvc.lock metrics analytics/reports/prod_v2_shadow.csv
+          git add db/ufc_ufcstats.db.dvc raw_data/rankings_history.csv.dvc
+          git add raw_data/espn_dwcs_fights.csv.dvc raw_data/espn_fighter_map.csv.dvc raw_data/espn_career_fights.csv.dvc raw_data/espn_opponent_bouts.csv.dvc
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
@@ -151,14 +132,15 @@ jobs:
 
       # Transition (issue #70): R2 + DVC is the source of truth; the two release
       # steps below mirror it to the old public releases until the DVC path has
-      # run for two monthly refreshes, then they are removed.
+      # run for two monthly refreshes, then they are removed. main only: a test
+      # run on a branch must not overwrite the public data.
       - name: Upload updated DB and model artifacts to release
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tar -czf models_v1.tar.gz models_v1/*.joblib
-          tar -czf models_v1_prod.tar.gz models_v1_prod/*.joblib models_v1_prod/prod_validation.json
+          tar -czf models_v1_prod.tar.gz models_v1_prod/*.joblib metrics/prod_validation.json
           gh release upload data-artifacts-latest \
             db/ufc_ufcstats.db \
             db/ufc_v2.db \
@@ -174,7 +156,7 @@ jobs:
       # else. A re-run on the same day replaces that day's snapshot; --latest=false
       # keeps data-artifacts-latest as the release marked Latest.
       - name: Create dated data snapshot release
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

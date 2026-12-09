@@ -129,7 +129,7 @@ LGBM_PARAMS: dict = {
 # ── MLP Hyperparameters (PyTorch; tuned via Optuna, 100 trials, 2026-06-11) ──
 # 71 features (added head/body/leg acc, reach ratio, ewma rates)  |  68.1% ensemble 2025+
 MLP_PARAMS: dict = {
-    "hidden_sizes": (64, 64),
+    "hidden_sizes": [64, 64],   # a list, not a tuple: DVC reads this file as params (dvc.yaml)
     "dropout":      0.4775,
     "lr":           4.388e-3,
     "weight_decay": 4.476e-3,

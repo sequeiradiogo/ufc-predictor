@@ -46,7 +46,7 @@ later; --shadow-summary prints where it stands.
 Usage:
     python scripts/validate_prod_retrain.py
     python scripts/validate_prod_retrain.py --hold-months 6 --seed 1
-    python scripts/validate_prod_retrain.py --report models_v1_prod/prod_validation.json
+    python scripts/validate_prod_retrain.py --report metrics/prod_validation.json   (the dvc.yaml validate stage)
     python scripts/validate_prod_retrain.py --shadow-history analytics/reports/prod_v2_shadow.csv
     python scripts/validate_prod_retrain.py --shadow-summary analytics/reports/prod_v2_shadow.csv
 """
@@ -272,7 +272,8 @@ def append_shadow(history: Path, t: dict, seed: int, run_date: str) -> int:
     new = rows[~rows["fight_id"].isin(old["fight_id"])]
     history.parent.mkdir(parents=True, exist_ok=True)
     out = new if old.empty else pd.concat([old, new], ignore_index=True)
-    out.to_csv(history, index=False, float_format="%.6f")
+    # LF on every OS: the file is a dvc.yaml output, hashed byte for byte
+    out.to_csv(history, index=False, float_format="%.6f", lineterminator="\n")
     return len(new)
 
 
@@ -385,7 +386,7 @@ def main() -> None:
     print(md)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(json.dumps(report, indent=2))
+        args.report.write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
             fh.write(md)

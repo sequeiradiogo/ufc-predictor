@@ -1,0 +1,76 @@
+{
+  "cutoff": "2026-09-05",
+  "n_train": 3462,
+  "hold_from": "2026-09-12",
+  "hold_to": "2026-12-05",
+  "seed": 42,
+  "prod": {
+    "n": 128,
+    "log_loss": 0.6856405611034869,
+    "accuracy": 0.59375,
+    "prob_sd": 0.22583626017143305,
+    "at_bounds": 0.0,
+    "n_odds": 127,
+    "log_loss_odds": 0.6777539005273642,
+    "market_log_loss": 0.6557553047470523,
+    "accuracy_odds": 0.5984251968503937,
+    "favorite_accuracy": 0.6771653543307087,
+    "market_corr": 0.793969299886031,
+    "agrees_with_favorite": 0.7637795275590551,
+    "market_gap": 0.021998595780311825
+  },
+  "eval": {
+    "n": 128,
+    "log_loss": 0.6501023355256125,
+    "accuracy": 0.5859375,
+    "prob_sd": 0.18546358321331635,
+    "at_bounds": 0.0,
+    "n_odds": 127,
+    "log_loss_odds": 0.6455173518876431,
+    "market_log_loss": 0.6557553047470523,
+    "accuracy_odds": 0.5905511811023622,
+    "favorite_accuracy": 0.6771653543307087,
+    "market_corr": 0.7740962640146889,
+    "agrees_with_favorite": 0.7716535433070866,
+    "market_gap": -0.010237952859409205
+  },
+  "failures": [],
+  "warnings": [],
+  "thresholds": {
+    "min_market_corr": 0.4,
+    "max_market_gap": 0.15,
+    "min_market_gap": -0.04,
+    "min_prob_sd": 0.08,
+    "max_at_bounds": 0.1,
+    "min_odds_fights": 40
+  },
+  "v2": {
+    "n": 128,
+    "log_loss": 0.6566054417349377,
+    "accuracy": 0.59375,
+    "prob_sd": 0.20673733251159432,
+    "at_bounds": 0.0,
+    "n_odds": 127,
+    "log_loss_odds": 0.6509894049966768,
+    "market_log_loss": 0.6557553047470523,
+    "accuracy_odds": 0.5984251968503937,
+    "favorite_accuracy": 0.6771653543307087,
+    "market_corr": 0.7834449144163396,
+    "agrees_with_favorite": 0.7795275590551181,
+    "market_gap": -0.004765899750375557
+  },
+  "shadow": {
+    "n": 32,
+    "first_look": 800,
+    "final_look": 1200,
+    "delta": -0.013960752486763149,
+    "ci90": [
+      -0.03209055413731268,
+      0.006586356050526316
+    ],
+    "events": 3,
+    "ll_prod": 0.5981767352475122,
+    "ll_v2": 0.5842159827607489,
+    "decision": "collecting (32/800 fights before the first look)"
+  }
+}

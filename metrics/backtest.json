@@ -1,0 +1,26 @@
+{
+  "from_2025": {
+    "fights": 847,
+    "accuracy": 0.6682,
+    "log_loss": 0.6094
+  },
+  "test_first_half": {
+    "fights": 359,
+    "accuracy": 0.6713,
+    "log_loss": 0.5918
+  },
+  "holdout": {
+    "fights": 359,
+    "accuracy": 0.6518,
+    "log_loss": 0.6365,
+    "start": "2026-03-07",
+    "end": "2026-12-05"
+  },
+  "holdout_with_odds": {
+    "fights": 338,
+    "model_log_loss": 0.6292,
+    "market_log_loss": 0.6132,
+    "model_accuracy": 0.6568,
+    "favorite_accuracy": 0.7012
+  }
+}

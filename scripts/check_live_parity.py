@@ -22,6 +22,7 @@ Exits 1 if any feature matches its training value in fewer than
 """
 
 import argparse
+import json
 import logging
 import shutil
 import sqlite3
@@ -99,6 +100,8 @@ def main() -> int:
     parser.add_argument("--events", type=int, default=4, help="number of most recent events to replay")
     parser.add_argument("--min-match", type=float, default=0.9,
                         help="minimum share of fights whose live value equals the training value")
+    parser.add_argument("--report", type=Path, default=None,
+                        help="Write a JSON summary (fights, min/mean match of the win features) -- dvc.yaml metrics")
     parser.add_argument("--dump", type=Path, default=None,
                         help="write per-fight live vs training values to this CSV for debugging")
     args = parser.parse_args()
@@ -165,6 +168,14 @@ def main() -> int:
     print(R.round(3).to_string(index=False))
 
     bad = R[(R["match"] < args.min_match) & (R["model"] == "win")]
+    if args.report:
+        win = R[R["model"] == "win"]
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(json.dumps({
+            "fights": int(len(live)), "win_features": int(len(win)),
+            "min_match": round(float(win["match"].min()), 4), "mean_match": round(float(win["match"].mean()), 4),
+            "features_below_threshold": int(len(bad)), "threshold": args.min_match,
+        }, indent=2) + "\n", encoding="utf-8", newline="\n")   # LF on every OS (dvc.lock hash)
     if len(bad):
         print(f"\n[FAIL] {len(bad)} feature(s) match training in < {args.min_match:.0%} of fights: "
               f"{', '.join(bad['feature'])}")
