@@ -175,7 +175,7 @@ def main() -> int:
             "fights": int(len(live)), "win_features": int(len(win)),
             "min_match": round(float(win["match"].min()), 4), "mean_match": round(float(win["match"].mean()), 4),
             "features_below_threshold": int(len(bad)), "threshold": args.min_match,
-        }, indent=2) + "\n", encoding="utf-8")
+        }, indent=2) + "\n", encoding="utf-8", newline="\n")   # LF on every OS (dvc.lock hash)
     if len(bad):
         print(f"\n[FAIL] {len(bad)} feature(s) match training in < {args.min_match:.0%} of fights: "
               f"{', '.join(bad['feature'])}")

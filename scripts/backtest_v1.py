@@ -369,8 +369,9 @@ def main() -> None:
         _print_experience_report(results, args.from_year)
     if args.metrics:
         args.metrics.parent.mkdir(parents=True, exist_ok=True)
+        # newline="\n": LF on every OS, or dvc.lock's hash differs on Windows
         args.metrics.write_text(json.dumps(_metrics(results, args.from_year), indent=2) + "\n",
-                                encoding="utf-8")
+                                encoding="utf-8", newline="\n")
         print(f"Wrote {args.metrics}")
 
 

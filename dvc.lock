@@ -543,8 +543,8 @@ stages:
       nfiles: 16
     - path: scripts/backtest_v1.py
       hash: md5
-      md5: 2b487cc5145d082de811eac3e411084e
-      size: 16108
+      md5: 7569498a4478e0cfbd2f35481ca849f0
+      size: 16200
     outs:
     - path: metrics/backtest.json
       hash: md5
@@ -598,12 +598,12 @@ stages:
       nfiles: 16
     - path: scripts/backtest_v1.py
       hash: md5
-      md5: 2b487cc5145d082de811eac3e411084e
-      size: 16108
+      md5: 7569498a4478e0cfbd2f35481ca849f0
+      size: 16200
     - path: scripts/validate_prod_retrain.py
       hash: md5
-      md5: 8f3c377fe36a8d7aacef1a9a9910d8ab
-      size: 20274
+      md5: dc61a598b1740e87c8c0a70a89cab6e3
+      size: 20401
     params:
       config.py:
         EXCLUDED_FEATURES:
@@ -772,8 +772,8 @@ stages:
       size: 4525384
     - path: scripts/check_live_parity.py
       hash: md5
-      md5: b3d657b4ea13acb1095679225325f0b7
-      size: 8033
+      md5: 4de148238fa8eca012ffe032a97ede84
+      size: 8082
     outs:
     - path: metrics/parity.json
       hash: md5

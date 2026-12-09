@@ -1,0 +1,10 @@
+# Pipeline outputs tracked by git (dvc.yaml, cache: false) are hashed byte for byte
+# in dvc.lock: keep them LF in every checkout, or Windows' CRLF conversion makes
+# `dvc status` report them as modified.
+metrics/*.json text eol=lf
+analytics/reports/prod_v2_shadow.csv text eol=lf
+dvc.lock text eol=lf
+
+# Code deps of the pipeline are hashed too: check .py files out byte for byte
+# (no CRLF conversion), so a Windows clone matches the dvc.lock CI wrote.
+*.py -text
