@@ -1,26 +1,26 @@
 {
   "from_2025": {
-    "fights": 837,
-    "accuracy": 0.6667,
-    "log_loss": 0.6112
+    "fights": 847,
+    "accuracy": 0.6682,
+    "log_loss": 0.6094
   },
   "test_first_half": {
-    "fights": 358,
-    "accuracy": 0.6732,
-    "log_loss": 0.5908
+    "fights": 359,
+    "accuracy": 0.6713,
+    "log_loss": 0.5918
   },
   "holdout": {
-    "fights": 358,
-    "accuracy": 0.648,
-    "log_loss": 0.6353,
-    "start": "2026-02-28",
-    "end": "2026-11-21"
+    "fights": 359,
+    "accuracy": 0.6518,
+    "log_loss": 0.6365,
+    "start": "2026-03-07",
+    "end": "2026-12-05"
   },
   "holdout_with_odds": {
-    "fights": 336,
-    "model_log_loss": 0.6258,
-    "market_log_loss": 0.6094,
-    "model_accuracy": 0.6548,
-    "favorite_accuracy": 0.7054
+    "fights": 338,
+    "model_log_loss": 0.6292,
+    "market_log_loss": 0.6132,
+    "model_accuracy": 0.6568,
+    "favorite_accuracy": 0.7012
   }
 }

@@ -1,5 +1,5 @@
 outs:
-- md5: 4b4c4cd9f5ea3dc3d840aba264371d45
-  size: 2682697
+- md5: 11ffe3f84b9b6ec65ca769a36e9fa9d0
+  size: 2632455
   hash: md5
   path: espn_opponent_bouts.csv

@@ -1,5 +1,5 @@
 outs:
-- md5: a66930cb2746c565db13643d2af15d90
-  size: 30994432
+- md5: 3d4df7f6b997b4b9105cbed16afc698b
+  size: 31023104
   hash: md5
   path: ufc_ufcstats.db

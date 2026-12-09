@@ -11,72 +11,72 @@ stages:
     deps:
     - path: db/ingest_mdabbert.py
       hash: md5
-      md5: d274e1aa61c827f77012e7e193868a23
-      size: 15945
+      md5: 10d412ec92365616634ee7c8b13686d2
+      size: 15637
     - path: db/ufc_ufcstats.db
       hash: md5
-      md5: a66930cb2746c565db13643d2af15d90
-      size: 30994432
+      md5: 3d4df7f6b997b4b9105cbed16afc698b
+      size: 31023104
     - path: ml/ELO_calculator.py
       hash: md5
-      md5: 0b6f49b072c96b583dc253b7db1d66c2
-      size: 23480
+      md5: c7fc2ad3d7dd3f7cc9801d7e8cf778ed
+      size: 22845
     - path: ml/adj_performance.py
       hash: md5
-      md5: 1795620e166b1073cda577158e932578
-      size: 7815
+      md5: 13866bc32d97dd5e2fefca7221e46194
+      size: 7646
     - path: ml/opp_adjusted_defense.py
       hash: md5
-      md5: ace821a315d9385ffea9a868e114e19e
-      size: 5633
+      md5: a34d5fbbfdeefb2f3a375edeaf767b84
+      size: 5512
     - path: ml/pre_ufc.py
       hash: md5
-      md5: e16552ee448ac9b11c830fc06850b07e
-      size: 23540
+      md5: a7b6631a642dc6d0e86231fb76f7201c
+      size: 23106
     - path: predict.py
       hash: md5
-      md5: d0609209aac8acf82191fd7b7b4689ee
-      size: 106980
+      md5: b197ae9f819be5289332d8c7ab87db56
+      size: 104832
     - path: raw_data/espn_career_fights.csv
       hash: md5
-      md5: c9e35c22cb019c91ae7ddafb83055a30
-      size: 2631258
+      md5: c3c5e433fdeb211447fbdc498ba58aab
+      size: 2615762
     - path: raw_data/espn_dwcs_fights.csv
       hash: md5
       md5: a2c55988d02c5b6b17c57e0b1b4494d0
       size: 249281
     - path: raw_data/espn_fighter_map.csv
       hash: md5
-      md5: 61b3bd94971c8e6298ddd5ec76681613
-      size: 65352
+      md5: 842e8fb0ec8a9ac236b7e9dff63b3ca0
+      size: 63910
     - path: raw_data/espn_opponent_bouts.csv
       hash: md5
-      md5: 4b4c4cd9f5ea3dc3d840aba264371d45
-      size: 2682697
+      md5: 11ffe3f84b9b6ec65ca769a36e9fa9d0
+      size: 2632455
     - path: raw_data/rankings_history.csv
       hash: md5
       md5: deeb3fd447efdcaa5e6f8529dc4af1b7
       size: 4525384
     - path: scripts/add_computed_features_to_csv.py
       hash: md5
-      md5: 02ae30f394da58301ee718719a836ad7
-      size: 40382
+      md5: fc6a2e0297e5ac5b45821d154a898dd3
+      size: 39579
     - path: scripts/add_defensive_stats_to_csv.py
       hash: md5
-      md5: 5471938950bc493a67ad36ae97a0d3e2
-      size: 12905
+      md5: e3c2dde82018272275d4e5d99ece7b43
+      size: 12619
     - path: scripts/add_rankings_to_csv.py
       hash: md5
-      md5: 22d3c8151dc63543a6a0e9445b744e08
-      size: 9668
+      md5: f2b9b82631390fb2e3bafd4319b23056
+      size: 9456
     - path: scripts/rebuild_career_stats.py
       hash: md5
-      md5: 9642b65b5d2b302679bbb9149bb01873
-      size: 7380
+      md5: 744ed9787f1774d63bec597b081a09b5
+      size: 7229
     - path: utils/odds.py
       hash: md5
-      md5: ba4cd182741ca5eed9485a44d2381c72
-      size: 9176
+      md5: a800d5ac02359a26962acebdc289b84f
+      size: 8908
     params:
       config.py:
         DIVISIONS:
@@ -234,39 +234,39 @@ stages:
     outs:
     - path: db/ufc_v2.db
       hash: md5
-      md5: edbae3c68c4bf1c004152593db53df17
-      size: 11317248
+      md5: 9b0b564db52dbc80af14af509c3d65cf
+      size: 11337728
     - path: raw_data/ufc-master.csv
       hash: md5
-      md5: 4538577df6cc32e4bc2a4d7a518c05cb
-      size: 9871270
+      md5: 1dc41ab804da4051af584c440f6b1b7b
+      size: 9880562
   features:
     cmd: python ml/ML_data_preparation_v1.py
     deps:
     - path: db/ufc_ufcstats.db
       hash: md5
-      md5: a66930cb2746c565db13643d2af15d90
-      size: 30994432
+      md5: 3d4df7f6b997b4b9105cbed16afc698b
+      size: 31023104
     - path: db/ufc_v2.db
       hash: md5
-      md5: edbae3c68c4bf1c004152593db53df17
-      size: 11317248
+      md5: 9b0b564db52dbc80af14af509c3d65cf
+      size: 11337728
     - path: ml/ML_data_preparation_v1.py
       hash: md5
-      md5: 58b28fec8ea115071476816aecc47096
-      size: 23070
+      md5: 1d70503db0c618a9a13a3ce042b97177
+      size: 22562
     - path: ml/pre_ufc.py
       hash: md5
-      md5: e16552ee448ac9b11c830fc06850b07e
-      size: 23540
+      md5: a7b6631a642dc6d0e86231fb76f7201c
+      size: 23106
     - path: ml/shrinkage.py
       hash: md5
-      md5: d1f89f846ef4f66498e6c48ee19cc39f
-      size: 13340
+      md5: 71c4db722800a0f4af5f70f502e1c8a2
+      size: 13030
     - path: ml/shrinkage_div_priors.py
       hash: md5
-      md5: 35af81b9de705804d6cd280f0fa3a685
-      size: 11558
+      md5: 73b6c74216ebff5d17d22df125baa994
+      size: 11198
     params:
       config.py:
         DIVISIONS:
@@ -338,11 +338,11 @@ stages:
     outs:
     - path: ml/ufc_ml_data_v1.csv
       hash: md5
-      md5: 20c0b79768e80c106abab981627001f1
-      size: 6589924
+      md5: a5e9c215a88fa0187072d0bcbd93045a
+      size: 6604197
     - path: ml/ufc_ml_data_v1.settings.joblib
       hash: md5
-      md5: 2bc465789d99edebf9d05d941accc991
+      md5: 72ca54adbdc5a78c1b2e7b8cbe7d89e2
       size: 77
   train:
     cmd:
@@ -353,43 +353,43 @@ stages:
     deps:
     - path: db/ufc_v2.db
       hash: md5
-      md5: edbae3c68c4bf1c004152593db53df17
-      size: 11317248
+      md5: 9b0b564db52dbc80af14af509c3d65cf
+      size: 11337728
     - path: ml/ML_data_preparation_v1.py
       hash: md5
-      md5: 58b28fec8ea115071476816aecc47096
-      size: 23070
+      md5: 1d70503db0c618a9a13a3ce042b97177
+      size: 22562
     - path: ml/calibration.py
       hash: md5
-      md5: 76e56d1905e1893cf40b5f2801480cea
-      size: 2283
+      md5: e7bc612619e8509469c8ec5734aefd83
+      size: 2232
     - path: ml/finish_type_model.py
       hash: md5
-      md5: 8753075151db320420b0555311a089c0
-      size: 10567
+      md5: a31c1c64bba476f3707a833c29de4ff1
+      size: 10328
     - path: ml/purged_cv.py
       hash: md5
-      md5: fcf0292b9bc7195198ebeb9cc1fc382f
-      size: 2473
+      md5: 37eb5b6131f0f088efcf3332e6f38ac9
+      size: 2412
     - path: ml/pytorch_mlp.py
       hash: md5
-      md5: 019becb3860eb1a027d96bd169b7149c
-      size: 5872
+      md5: f78b0c43ecd6153ee59b163833c02f2f
+      size: 5720
     - path: ml/shrinkage.py
       hash: md5
-      md5: d1f89f846ef4f66498e6c48ee19cc39f
-      size: 13340
+      md5: 71c4db722800a0f4af5f70f502e1c8a2
+      size: 13030
     - path: ml/train_v1_models.py
       hash: md5
-      md5: 6e6da90b992c83420fc209202e60c1b1
-      size: 44054
+      md5: 2bd28370db717eafd650fc31cf223ed1
+      size: 43125
     - path: ml/ufc_ml_data_v1.csv
       hash: md5
-      md5: 20c0b79768e80c106abab981627001f1
-      size: 6589924
+      md5: a5e9c215a88fa0187072d0bcbd93045a
+      size: 6604197
     - path: ml/ufc_ml_data_v1.settings.joblib
       hash: md5
-      md5: 2bc465789d99edebf9d05d941accc991
+      md5: 72ca54adbdc5a78c1b2e7b8cbe7d89e2
       size: 77
     params:
       config.py:
@@ -504,13 +504,13 @@ stages:
     outs:
     - path: models_v1
       hash: md5
-      md5: f3834f83d184edc3dc41386dc00ebfc4.dir
-      size: 10065150
+      md5: 38a07287a22e0a670913f2de64ba1345.dir
+      size: 10086816
       nfiles: 16
     - path: models_v1_prod
       hash: md5
-      md5: b3fe077dc0e76acd7d234cdc746bf855.dir
-      size: 12893816
+      md5: 069acc0c0caaa8077d30dedec589484e.dir
+      size: 13090610
       nfiles: 16
   evaluate:
     cmd: python scripts/backtest_v1.py --from-year 2025 --metrics 
@@ -518,38 +518,38 @@ stages:
     deps:
     - path: db/ufc_v2.db
       hash: md5
-      md5: edbae3c68c4bf1c004152593db53df17
-      size: 11317248
+      md5: 9b0b564db52dbc80af14af509c3d65cf
+      size: 11337728
     - path: ml/calibration.py
       hash: md5
-      md5: 76e56d1905e1893cf40b5f2801480cea
-      size: 2283
+      md5: e7bc612619e8509469c8ec5734aefd83
+      size: 2232
     - path: ml/shrinkage.py
       hash: md5
-      md5: d1f89f846ef4f66498e6c48ee19cc39f
-      size: 13340
+      md5: 71c4db722800a0f4af5f70f502e1c8a2
+      size: 13030
     - path: ml/ufc_ml_data_v1.csv
       hash: md5
-      md5: 20c0b79768e80c106abab981627001f1
-      size: 6589924
+      md5: a5e9c215a88fa0187072d0bcbd93045a
+      size: 6604197
     - path: ml/ufc_ml_data_v1.settings.joblib
       hash: md5
-      md5: 2bc465789d99edebf9d05d941accc991
+      md5: 72ca54adbdc5a78c1b2e7b8cbe7d89e2
       size: 77
     - path: models_v1
       hash: md5
-      md5: f3834f83d184edc3dc41386dc00ebfc4.dir
-      size: 10065150
+      md5: 38a07287a22e0a670913f2de64ba1345.dir
+      size: 10086816
       nfiles: 16
     - path: scripts/backtest_v1.py
       hash: md5
-      md5: 21ff566d7b80fdfe49cf9e778ccef068
-      size: 16486
+      md5: 2b487cc5145d082de811eac3e411084e
+      size: 16108
     outs:
     - path: metrics/backtest.json
       hash: md5
-      md5: d1930e48c02f04c7061b10996ec5525f
-      size: 520
+      md5: 1187a5ebbf2c29b30c92a50bc87e12de
+      size: 495
   validate:
     cmd: python scripts/validate_prod_retrain.py --report 
       metrics/prod_validation.json --shadow-history 
@@ -557,53 +557,53 @@ stages:
     deps:
     - path: db/ufc_v2.db
       hash: md5
-      md5: edbae3c68c4bf1c004152593db53df17
-      size: 11317248
+      md5: 9b0b564db52dbc80af14af509c3d65cf
+      size: 11337728
     - path: ml/ML_data_preparation_v1.py
       hash: md5
-      md5: 58b28fec8ea115071476816aecc47096
-      size: 23070
+      md5: 1d70503db0c618a9a13a3ce042b97177
+      size: 22562
     - path: ml/calibration.py
       hash: md5
-      md5: 76e56d1905e1893cf40b5f2801480cea
-      size: 2283
+      md5: e7bc612619e8509469c8ec5734aefd83
+      size: 2232
     - path: ml/purged_cv.py
       hash: md5
-      md5: fcf0292b9bc7195198ebeb9cc1fc382f
-      size: 2473
+      md5: 37eb5b6131f0f088efcf3332e6f38ac9
+      size: 2412
     - path: ml/pytorch_mlp.py
       hash: md5
-      md5: 019becb3860eb1a027d96bd169b7149c
-      size: 5872
+      md5: f78b0c43ecd6153ee59b163833c02f2f
+      size: 5720
     - path: ml/shrinkage.py
       hash: md5
-      md5: d1f89f846ef4f66498e6c48ee19cc39f
-      size: 13340
+      md5: 71c4db722800a0f4af5f70f502e1c8a2
+      size: 13030
     - path: ml/train_v1_models.py
       hash: md5
-      md5: 6e6da90b992c83420fc209202e60c1b1
-      size: 44054
+      md5: 2bd28370db717eafd650fc31cf223ed1
+      size: 43125
     - path: ml/ufc_ml_data_v1.csv
       hash: md5
-      md5: 20c0b79768e80c106abab981627001f1
-      size: 6589924
+      md5: a5e9c215a88fa0187072d0bcbd93045a
+      size: 6604197
     - path: ml/ufc_ml_data_v1.settings.joblib
       hash: md5
-      md5: 2bc465789d99edebf9d05d941accc991
+      md5: 72ca54adbdc5a78c1b2e7b8cbe7d89e2
       size: 77
     - path: models_v1_prod
       hash: md5
-      md5: b3fe077dc0e76acd7d234cdc746bf855.dir
-      size: 12893816
+      md5: 069acc0c0caaa8077d30dedec589484e.dir
+      size: 13090610
       nfiles: 16
     - path: scripts/backtest_v1.py
       hash: md5
-      md5: 21ff566d7b80fdfe49cf9e778ccef068
-      size: 16486
+      md5: 2b487cc5145d082de811eac3e411084e
+      size: 16108
     - path: scripts/validate_prod_retrain.py
       hash: md5
-      md5: f0d950caa987658355d461d187315408
-      size: 20646
+      md5: 8f3c377fe36a8d7aacef1a9a9910d8ab
+      size: 20274
     params:
       config.py:
         EXCLUDED_FEATURES:
@@ -691,91 +691,91 @@ stages:
     outs:
     - path: analytics/reports/prod_v2_shadow.csv
       hash: md5
-      md5: a88f924e331ef61620ac2c5600cb83da
-      size: 13304
+      md5: dca2b0de94ffb5e96d25918154107737
+      size: 14069
     - path: metrics/prod_validation.json
       hash: md5
-      md5: fad2bbaec615dd95374facd563098080
-      size: 2196
+      md5: 012470e569eed49db49f7b730ed1c489
+      size: 2077
   parity:
     cmd: python scripts/check_live_parity.py --events 4 --min-match 0.9 --report
       metrics/parity.json
     deps:
     - path: db/ufc_ufcstats.db
       hash: md5
-      md5: a66930cb2746c565db13643d2af15d90
-      size: 30994432
+      md5: 3d4df7f6b997b4b9105cbed16afc698b
+      size: 31023104
     - path: db/ufc_v2.db
       hash: md5
-      md5: edbae3c68c4bf1c004152593db53df17
-      size: 11317248
+      md5: 9b0b564db52dbc80af14af509c3d65cf
+      size: 11337728
     - path: ml/ELO_calculator.py
       hash: md5
-      md5: 0b6f49b072c96b583dc253b7db1d66c2
-      size: 23480
+      md5: c7fc2ad3d7dd3f7cc9801d7e8cf778ed
+      size: 22845
     - path: ml/adj_performance.py
       hash: md5
-      md5: 1795620e166b1073cda577158e932578
-      size: 7815
+      md5: 13866bc32d97dd5e2fefca7221e46194
+      size: 7646
     - path: ml/calibration.py
       hash: md5
-      md5: 76e56d1905e1893cf40b5f2801480cea
-      size: 2283
+      md5: e7bc612619e8509469c8ec5734aefd83
+      size: 2232
     - path: ml/opp_adjusted_defense.py
       hash: md5
-      md5: ace821a315d9385ffea9a868e114e19e
-      size: 5633
+      md5: a34d5fbbfdeefb2f3a375edeaf767b84
+      size: 5512
     - path: ml/pre_ufc.py
       hash: md5
-      md5: e16552ee448ac9b11c830fc06850b07e
-      size: 23540
+      md5: a7b6631a642dc6d0e86231fb76f7201c
+      size: 23106
     - path: ml/shrinkage.py
       hash: md5
-      md5: d1f89f846ef4f66498e6c48ee19cc39f
-      size: 13340
+      md5: 71c4db722800a0f4af5f70f502e1c8a2
+      size: 13030
     - path: ml/shrinkage_div_priors.py
       hash: md5
-      md5: 35af81b9de705804d6cd280f0fa3a685
-      size: 11558
+      md5: 73b6c74216ebff5d17d22df125baa994
+      size: 11198
     - path: ml/ufc_ml_data_v1.csv
       hash: md5
-      md5: 20c0b79768e80c106abab981627001f1
-      size: 6589924
+      md5: a5e9c215a88fa0187072d0bcbd93045a
+      size: 6604197
     - path: models_v1_prod
       hash: md5
-      md5: b3fe077dc0e76acd7d234cdc746bf855.dir
-      size: 12893816
+      md5: 069acc0c0caaa8077d30dedec589484e.dir
+      size: 13090610
       nfiles: 16
     - path: predict.py
       hash: md5
-      md5: d0609209aac8acf82191fd7b7b4689ee
-      size: 106980
+      md5: b197ae9f819be5289332d8c7ab87db56
+      size: 104832
     - path: raw_data/espn_career_fights.csv
       hash: md5
-      md5: c9e35c22cb019c91ae7ddafb83055a30
-      size: 2631258
+      md5: c3c5e433fdeb211447fbdc498ba58aab
+      size: 2615762
     - path: raw_data/espn_dwcs_fights.csv
       hash: md5
       md5: a2c55988d02c5b6b17c57e0b1b4494d0
       size: 249281
     - path: raw_data/espn_fighter_map.csv
       hash: md5
-      md5: 61b3bd94971c8e6298ddd5ec76681613
-      size: 65352
+      md5: 842e8fb0ec8a9ac236b7e9dff63b3ca0
+      size: 63910
     - path: raw_data/espn_opponent_bouts.csv
       hash: md5
-      md5: 4b4c4cd9f5ea3dc3d840aba264371d45
-      size: 2682697
+      md5: 11ffe3f84b9b6ec65ca769a36e9fa9d0
+      size: 2632455
     - path: raw_data/rankings_history.csv
       hash: md5
       md5: deeb3fd447efdcaa5e6f8529dc4af1b7
       size: 4525384
     - path: scripts/check_live_parity.py
       hash: md5
-      md5: d440a994e67d4c179763f768c563942e
-      size: 8221
+      md5: b3d657b4ea13acb1095679225325f0b7
+      size: 8033
     outs:
     - path: metrics/parity.json
       hash: md5
-      md5: 6208edd54156bfdd4a5440cc0ea6a0e7
-      size: 143
+      md5: 0b1f49165dd05eba52414099b81a3761
+      size: 135
