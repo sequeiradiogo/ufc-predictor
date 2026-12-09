@@ -714,6 +714,35 @@ class TestCheckEmptyEvents:
         assert len(data["fights"]) == 1
 
 
+class TestWeeklyEventWindow:
+    """The weekly run predicts only the event between today and the coming Sunday
+    (2026-11-27: no event that weekend, the 2026-12-05 card was published 8 days
+    early, then a main-event change left two prediction folders for one event)."""
+
+    def test_friday_run(self):
+        from scripts.predict_event import in_run_week
+        fri = date(2026, 11, 27)
+        assert in_run_week(date(2026, 11, 28), fri)        # Saturday
+        assert in_run_week(date(2026, 11, 29), fri)        # Sunday
+        assert in_run_week(fri, fri)                       # Friday itself
+        assert not in_run_week(date(2026, 12, 5), fri)     # next weekend
+        assert not in_run_week(date(2026, 11, 26), fri)    # already past
+
+    def test_delayed_saturday_run_still_sees_saturday(self):
+        from scripts.predict_event import in_run_week
+        assert in_run_week(date(2026, 11, 28), date(2026, 11, 28))
+        assert not in_run_week(date(2026, 12, 5), date(2026, 11, 28))
+
+    def test_existing_predictions_matched_by_date_not_slug(self, tmp_path, monkeypatch):
+        import scripts.predict_event as pe
+        monkeypatch.setattr(pe, "PREDICTIONS_DIR", tmp_path)
+        (tmp_path / "2026-12-05-ufc-fight-night-adesanya-vs-magomedov").mkdir()
+        (tmp_path / "2026-12-06-other").mkdir()
+        found = pe.existing_predictions("2026-12-05")
+        assert [p.name for p in found] == ["2026-12-05-ufc-fight-night-adesanya-vs-magomedov"]
+        assert pe.existing_predictions("2026-12-12") == []
+
+
 class TestRefreshHelpers:
     @pytest.mark.skipif(not DB_PATH.exists(), reason="DB not found")
     def test_get_last_event_date_returns_date(self):
