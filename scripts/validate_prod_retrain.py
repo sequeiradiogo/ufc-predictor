@@ -46,7 +46,7 @@ later; --shadow-summary prints where it stands.
 Usage:
     python scripts/validate_prod_retrain.py
     python scripts/validate_prod_retrain.py --hold-months 6 --seed 1
-    python scripts/validate_prod_retrain.py --report models_v1_prod/prod_validation.json
+    python scripts/validate_prod_retrain.py --report metrics/prod_validation.json   (the dvc.yaml validate stage)
     python scripts/validate_prod_retrain.py --shadow-history analytics/reports/prod_v2_shadow.csv
     python scripts/validate_prod_retrain.py --shadow-summary analytics/reports/prod_v2_shadow.csv
 """

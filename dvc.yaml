@@ -1,0 +1,228 @@
+# Monthly pipeline after the scrape (issue #70 phase 3). `dvc repro` runs the
+# stages whose inputs changed; dvc.lock (committed) records the exact hash of
+# every input and output of each run, and `dvc pull` restores them from R2.
+#
+# Sources -- NOT stages, versioned with their own .dvc files: db/ufc_ufcstats.db,
+# raw_data/rankings_history.csv and the four raw_data/espn_*.csv. They are
+# scraped from the web (refresh_data.py, backfills, rolling.py, the ESPN scrape,
+# the weekly ufc.com rankings), which can't be reproduced, so monthly-refresh.yml
+# runs those steps first, then `dvc add`s them, then `dvc repro`.
+#
+# raw_data/ufc-master.csv and db/ufc_v2.db are `persist` outputs of `enrich`: the
+# CSV is enriched in place (CSV is the source of truth -- see CLAUDE.md) and
+# refresh_data.py appends the new fights' rows to it before the pipeline runs,
+# so DVC must not delete them before the stage. add_computed_features reads the
+# previous ufc_v2.db, which ingest_mdabbert.py then rebuilds from the CSV.
+#
+# Code deps were listed from each script's repo-local imports. config.py is
+# tracked through `params` -- only the constants each stage uses -- so e.g.
+# changing SHRINK_K reruns features -> train -> ..., not the enrichment.
+# `dvc exp run -S config.py:SHRINK_K=12` tries it without touching the tracked
+# data.
+
+vars:
+  - espn:
+      - raw_data/espn_dwcs_fights.csv
+      - raw_data/espn_fighter_map.csv
+      - raw_data/espn_career_fights.csv
+      - raw_data/espn_opponent_bouts.csv
+
+stages:
+  enrich:
+    cmd:
+      - python scripts/add_defensive_stats_to_csv.py
+      - python scripts/add_rankings_to_csv.py
+      - python scripts/rebuild_career_stats.py
+      - python scripts/add_computed_features_to_csv.py
+      - python db/ingest_mdabbert.py --csv raw_data/ufc-master.csv --db db/ufc_v2.db
+    deps:
+      - db/ufc_ufcstats.db
+      - raw_data/rankings_history.csv
+      - ${espn[0]}
+      - ${espn[1]}
+      - ${espn[2]}
+      - ${espn[3]}
+      - scripts/add_defensive_stats_to_csv.py
+      - scripts/add_rankings_to_csv.py
+      - scripts/rebuild_career_stats.py
+      - scripts/add_computed_features_to_csv.py
+      - db/ingest_mdabbert.py
+      - predict.py
+      - ml/ELO_calculator.py
+      - ml/adj_performance.py
+      - ml/opp_adjusted_defense.py
+      - ml/pre_ufc.py
+      - utils/odds.py
+    params:
+      - config.py:
+          - DIVISIONS
+          - DIV_REACH_STD
+          - DIV_REACH_STD_FALLBACK
+          - DIV_SPLM_STD
+          - DIV_SPLM_STD_FALLBACK
+          - EWMA_SPAN
+          - FINISH_METHOD_MAP
+          - GLICKO_START_R
+          - GLICKO_START_RD
+          - GLICKO_START_SIGMA
+          - GLICKO_TAU
+          - K_FACTOR_NORMAL
+          - K_FACTOR_PROVISIONAL
+          - LEAGUE_DEF
+          - NAME_ALIASES
+          - PROVISIONAL_LIMIT
+          - RECENT_FORM_WINDOW
+          - SOS_WINDOW
+          - STARTING_ELO
+          - TRAJECTORY_WINDOW
+    outs:
+      - raw_data/ufc-master.csv:
+          persist: true
+      - db/ufc_v2.db:
+          persist: true
+
+  features:
+    cmd: python ml/ML_data_preparation_v1.py
+    deps:
+      - db/ufc_v2.db
+      - db/ufc_ufcstats.db
+      - ml/ML_data_preparation_v1.py
+      - ml/pre_ufc.py
+      - ml/shrinkage.py
+      - ml/shrinkage_div_priors.py
+    params:
+      - config.py:
+          - DIVISIONS
+          - DIV_REACH_STD
+          - DIV_REACH_STD_FALLBACK
+          - DIV_SPLM_STD
+          - DIV_SPLM_STD_FALLBACK
+          - FINISH_INV_STATS
+          - MIN_FIGHT_DATE
+          - SHRINK_K
+          - SHRINK_BY_DIVISION
+          - SHRINK_PER_STAT
+    outs:
+      - ml/ufc_ml_data_v1.csv
+      - ml/ufc_ml_data_v1.settings.joblib
+
+  train:
+    cmd:
+      - python ml/train_v1_models.py
+      - python ml/train_v1_models.py --prod
+      - python ml/finish_type_model.py
+      - python ml/finish_type_model.py --prod
+    deps:
+      - ml/ufc_ml_data_v1.csv
+      - ml/ufc_ml_data_v1.settings.joblib
+      - db/ufc_v2.db
+      - ml/train_v1_models.py
+      - ml/finish_type_model.py
+      - ml/ML_data_preparation_v1.py
+      - ml/calibration.py
+      - ml/purged_cv.py
+      - ml/pytorch_mlp.py
+      - ml/shrinkage.py
+    params:
+      - config.py:
+          - EXCLUDED_FEATURES
+          # FINISH_ONLY_FEATURES is a comprehension DVC can't read; it is
+          # derived from FINISH_INV_STATS
+          - FINISH_INV_STATS
+          - FINISH_XGB_PARAMS
+          - LGBM_PARAMS
+          - LR_PARAMS
+          - MLP_PARAMS
+          - RANDOM_STATE
+          - RF_PARAMS
+          - SAMPLE_WEIGHT_ALPHA
+          - SAMPLE_WEIGHT_BETA
+          - TRAIN_TEST_SPLIT
+          - XGB_PARAMS
+    outs:
+      - models_v1
+      - models_v1_prod
+
+  # The eval tier on fights it hasn't seen (scripts/backtest_v1.py), incl. the
+  # de-vigged closing line on the hold-out. `dvc metrics diff` compares retrains.
+  evaluate:
+    cmd: python scripts/backtest_v1.py --from-year 2025 --metrics metrics/backtest.json
+    deps:
+      - models_v1
+      - ml/ufc_ml_data_v1.csv
+      - ml/ufc_ml_data_v1.settings.joblib
+      - db/ufc_v2.db
+      - scripts/backtest_v1.py
+      - ml/calibration.py
+      - ml/shrinkage.py
+    metrics:
+      - metrics/backtest.json:
+          cache: false
+
+  # Gate (issue #67): replays the retrain on data up to 3 months ago in a temp
+  # dir and fails the pipeline if the trial prod ensemble is clearly broken.
+  # Also shadow-scores the V2 prod design (issue #76) and appends the new
+  # held-out fights to the history CSV (git-tracked, hence cache: false).
+  validate:
+    cmd: python scripts/validate_prod_retrain.py --report metrics/prod_validation.json --shadow-history analytics/reports/prod_v2_shadow.csv
+    deps:
+      - ml/ufc_ml_data_v1.csv
+      - ml/ufc_ml_data_v1.settings.joblib
+      - db/ufc_v2.db
+      - scripts/validate_prod_retrain.py
+      - scripts/backtest_v1.py
+      - ml/train_v1_models.py
+      - ml/ML_data_preparation_v1.py
+      - ml/calibration.py
+      - ml/purged_cv.py
+      - ml/pytorch_mlp.py
+      - ml/shrinkage.py
+      # Runs after train so a broken retrain stops the pipeline before the
+      # (slower) parity replay; the trial models don't read the live tiers.
+      - models_v1_prod
+    params:
+      - config.py:
+          - EXCLUDED_FEATURES
+          - LGBM_PARAMS
+          - LR_PARAMS
+          - MLP_PARAMS
+          - RANDOM_STATE
+          - RF_PARAMS
+          - SAMPLE_WEIGHT_ALPHA
+          - SAMPLE_WEIGHT_BETA
+          - TRAIN_TEST_SPLIT
+          - XGB_PARAMS
+    outs:
+      - analytics/reports/prod_v2_shadow.csv:
+          cache: false
+          persist: true
+    metrics:
+      - metrics/prod_validation.json:
+          cache: false
+
+  # Gate: replays predict.py on the last 4 events and fails if live inference
+  # no longer builds the features the models were trained on.
+  parity:
+    cmd: python scripts/check_live_parity.py --events 4 --min-match 0.9 --report metrics/parity.json
+    deps:
+      - db/ufc_ufcstats.db
+      - db/ufc_v2.db
+      - raw_data/rankings_history.csv
+      - ${espn[0]}
+      - ${espn[1]}
+      - ${espn[2]}
+      - ${espn[3]}
+      - ml/ufc_ml_data_v1.csv
+      - models_v1_prod
+      - scripts/check_live_parity.py
+      - predict.py
+      - ml/ELO_calculator.py
+      - ml/adj_performance.py
+      - ml/opp_adjusted_defense.py
+      - ml/pre_ufc.py
+      - ml/calibration.py
+      - ml/shrinkage.py
+      - ml/shrinkage_div_priors.py
+    metrics:
+      - metrics/parity.json:
+          cache: false

@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+import json
 import sqlite3
 import sys
 from pathlib import Path
@@ -298,6 +299,43 @@ def _print_experience_report(results: pd.DataFrame, from_year: int | None) -> No
     print()
 
 
+def _metrics(results: pd.DataFrame, from_year: int | None) -> dict:
+    """Accuracy / log-loss per eval-tier window (same windows as _print_report),
+    plus the de-vigged closing line on the hold-out fights that have odds --
+    written by --metrics for the dvc.yaml evaluate stage."""
+    n = len(results)
+    split = int(n * TRAIN_TEST_SPLIT)
+    hold = split + (n - split) // 2
+    out: dict = {}
+
+    def _part(name: str, part: pd.DataFrame) -> None:
+        if part.empty:
+            return
+        y, p = part["target"].values, part["prob_red"].values
+        out[name] = {"fights": int(len(part)), "accuracy": round(float(part["correct"].mean()), 4),
+                     "log_loss": round(_log_loss(y, p), 4)}
+
+    if from_year:
+        _part(f"from_{from_year}", results[results["year"] >= from_year])
+    _part("test_first_half", results.iloc[split:hold])
+    hold_df = results.iloc[hold:].merge(_experience_frame()[["fight_id", "market_red"]], on="fight_id", how="left")
+    _part("holdout", hold_df)
+    if "holdout" in out:
+        out["holdout"]["start"] = str(pd.Timestamp(hold_df["date"].min()).date())
+        out["holdout"]["end"] = str(pd.Timestamp(hold_df["date"].max()).date())
+    odds = hold_df[hold_df["market_red"].notna()]
+    if len(odds):
+        y = odds["target"].values
+        out["holdout_with_odds"] = {
+            "fights": int(len(odds)),
+            "model_log_loss": round(_log_loss(y, odds["prob_red"].values), 4),
+            "market_log_loss": round(_log_loss(y, odds["market_red"].values), 4),
+            "model_accuracy": round(float(odds["correct"].mean()), 4),
+            "favorite_accuracy": round(float(((odds["market_red"].values >= 0.5) == y).mean()), 4),
+        }
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Backtest v1 (mdabbert) models.")
     parser.add_argument("--from-year", type=int, default=None)
@@ -306,6 +344,9 @@ def main() -> None:
     parser.add_argument("--by-experience", action="store_true",
                         help="also split accuracy by the less experienced fighter's prior UFC "
                              "fights, against the bookmaker favorite on the same fights")
+    parser.add_argument("--metrics", type=Path, default=None,
+                        help="write accuracy / log-loss per window (and vs the closing line on the "
+                             "hold-out) to this JSON -- the dvc.yaml evaluate stage's metrics")
     args = parser.parse_args()
 
     if not MODELS_V1_DIR.exists():
@@ -326,6 +367,11 @@ def main() -> None:
     _print_report(results, f"v1 {args.model}", args.from_year)
     if args.by_experience:
         _print_experience_report(results, args.from_year)
+    if args.metrics:
+        args.metrics.parent.mkdir(parents=True, exist_ok=True)
+        args.metrics.write_text(json.dumps(_metrics(results, args.from_year), indent=2) + "\n",
+                                encoding="utf-8")
+        print(f"Wrote {args.metrics}")
 
 
 if __name__ == "__main__":

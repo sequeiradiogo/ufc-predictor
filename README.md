@@ -146,7 +146,7 @@ python scripts/backtest_v1.py --from-year 2025
 python scripts/check_live_parity.py --events 6
 ```
 
-Or use the automated GitHub Actions workflow (runs on the 1st of each month).
+Or, after step 1-2, run steps 3-6 as the DVC pipeline (`dvc.yaml`): `dvc repro` reruns only the stages whose code, data or `config.py` constants changed, records every input and output hash in `dvc.lock`, and writes the backtest / validation / parity metrics to `metrics/` (`dvc metrics show`, `dvc metrics diff`). The automated GitHub Actions workflow does all of it on the 1st of each month.
 
 ---
 
@@ -158,7 +158,7 @@ GitHub Actions workflows keep the system running without manual intervention:
 |----------|----------|--------------|
 | `weekly-predictions.yml` | Every Friday | Refreshes UFC.com rankings, checks DB health, predicts the upcoming card, commits to `predictions/` |
 | `monday-results.yml` | Every Monday | Scores the weekend's predictions against results and closing odds (incl. the bookmaker-favorite baseline), updates accuracy and P/L |
-| `monthly-refresh.yml` | 1st of month | Scrapes new fights, runs the full enrichment pipeline, retrains all models (eval + prod), gates on live-feature parity, versions DBs and models with DVC (pushed to R2) |
+| `monthly-refresh.yml` | 1st of month | Scrapes new fights, then runs the DVC pipeline (`dvc repro`: enrichment, features, retraining eval + prod, backtest, out-of-sample validation and live-feature parity gates) and pushes the data and models to R2 |
 | `tests.yml` | Every PR + push to `main` | Runs the test suite (`pytest tests/ -v`) |
 
 ---
@@ -201,8 +201,10 @@ ufc-predictor/
 │   ├── ufcstats.py               -- Fight results + stats from ufcstats.com
 │   └── bestfightodds.py          -- Closing moneyline odds
 │
-├── models_v1/                    -- v1 eval-tier model artifacts (gitignored, download from Release)
-├── models_v1_prod/               -- Production models (100% training data; gitignored, download from Release)
+├── dvc.yaml / dvc.lock           -- The monthly pipeline's stages and the hashes of every input/output
+├── metrics/                      -- Backtest, prod-validation and parity metrics of the last refresh
+├── models_v1/                    -- v1 eval-tier model artifacts (versioned with DVC)
+├── models_v1_prod/               -- Production models (100% training data; versioned with DVC)
 ├── predictions/                  -- Weekly prediction outputs (MD + HTML)
 ├── raw_data/ufc-master.csv       -- Source CSV (versioned with DVC; 2,330 fighters, 7,476 fights)
 │
@@ -234,7 +236,7 @@ Training data: post-2018 fights only (adversarial validation confirmed distribut
 - 3,496 fights in the model dataset (2018+, debuts excluded; includes the 20% test split)
 - 69 engineered features per matchup for the win models. The finish-type model uses its own set of 91
 
-The pipeline is fully reproducible -- rebuild the DB from scratch with `scripts/scrape_history.py` (takes 8-10 hours) or download the current snapshot from the GitHub Release.
+The pipeline is fully reproducible -- rebuild the DB from scratch with `scripts/scrape_history.py` (takes 8-10 hours) or, with access to the bucket, `dvc pull`.
 
 ### Credits
 
@@ -246,7 +248,7 @@ The pipeline is fully reproducible -- rebuild the DB from scratch with `scripts/
 
 ## Data storage
 
-Trained model artifacts (`.joblib`, up to ~27MB each), the SQLite databases, the rankings history, the source CSVs (`ufc-master.csv` and the ESPN `espn_*.csv` files, since 2026-12) and the raw ESPN response cache are not committed to git -- binary artifacts don't diff and the CSVs change every month, so committing a new copy on every refresh would bloat the repo's history indefinitely. They are versioned with DVC: git tracks a small `.dvc` file per artifact, and the content lives in a private Cloudflare R2 bucket, so `git checkout <commit> && dvc pull` restores exactly the data a given commit used. The code and the predictions stay public. `monthly-refresh.yml` pushes each retrain's artifacts to R2 and commits their `.dvc` files.
+Trained model artifacts (`.joblib`, up to ~27MB each), the SQLite databases, the rankings history, the source CSVs (`ufc-master.csv` and the ESPN `espn_*.csv` files, since 2026-12) and the raw ESPN response cache are not committed to git -- binary artifacts don't diff and the CSVs change every month, so committing a new copy on every refresh would bloat the repo's history indefinitely. They are versioned with DVC: git tracks a small `.dvc` file per artifact, and the content lives in a private Cloudflare R2 bucket, so `git checkout <commit> && dvc pull` restores exactly the data a given commit used. The code and the predictions stay public. `monthly-refresh.yml` pushes each retrain's artifacts to R2 and commits `dvc.lock` (the pipeline's record of every input and output hash) and the scraped sources' `.dvc` files.
 
 ## License
 

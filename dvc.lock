@@ -1,0 +1,781 @@
+schema: '2.0'
+stages:
+  enrich:
+    cmd:
+    - python scripts/add_defensive_stats_to_csv.py
+    - python scripts/add_rankings_to_csv.py
+    - python scripts/rebuild_career_stats.py
+    - python scripts/add_computed_features_to_csv.py
+    - python db/ingest_mdabbert.py --csv raw_data/ufc-master.csv --db 
+      db/ufc_v2.db
+    deps:
+    - path: db/ingest_mdabbert.py
+      hash: md5
+      md5: d274e1aa61c827f77012e7e193868a23
+      size: 15945
+    - path: db/ufc_ufcstats.db
+      hash: md5
+      md5: a66930cb2746c565db13643d2af15d90
+      size: 30994432
+    - path: ml/ELO_calculator.py
+      hash: md5
+      md5: 0b6f49b072c96b583dc253b7db1d66c2
+      size: 23480
+    - path: ml/adj_performance.py
+      hash: md5
+      md5: 1795620e166b1073cda577158e932578
+      size: 7815
+    - path: ml/opp_adjusted_defense.py
+      hash: md5
+      md5: ace821a315d9385ffea9a868e114e19e
+      size: 5633
+    - path: ml/pre_ufc.py
+      hash: md5
+      md5: e16552ee448ac9b11c830fc06850b07e
+      size: 23540
+    - path: predict.py
+      hash: md5
+      md5: d0609209aac8acf82191fd7b7b4689ee
+      size: 106980
+    - path: raw_data/espn_career_fights.csv
+      hash: md5
+      md5: c9e35c22cb019c91ae7ddafb83055a30
+      size: 2631258
+    - path: raw_data/espn_dwcs_fights.csv
+      hash: md5
+      md5: a2c55988d02c5b6b17c57e0b1b4494d0
+      size: 249281
+    - path: raw_data/espn_fighter_map.csv
+      hash: md5
+      md5: 61b3bd94971c8e6298ddd5ec76681613
+      size: 65352
+    - path: raw_data/espn_opponent_bouts.csv
+      hash: md5
+      md5: 4b4c4cd9f5ea3dc3d840aba264371d45
+      size: 2682697
+    - path: raw_data/rankings_history.csv
+      hash: md5
+      md5: deeb3fd447efdcaa5e6f8529dc4af1b7
+      size: 4525384
+    - path: scripts/add_computed_features_to_csv.py
+      hash: md5
+      md5: 02ae30f394da58301ee718719a836ad7
+      size: 40382
+    - path: scripts/add_defensive_stats_to_csv.py
+      hash: md5
+      md5: 5471938950bc493a67ad36ae97a0d3e2
+      size: 12905
+    - path: scripts/add_rankings_to_csv.py
+      hash: md5
+      md5: 22d3c8151dc63543a6a0e9445b744e08
+      size: 9668
+    - path: scripts/rebuild_career_stats.py
+      hash: md5
+      md5: 9642b65b5d2b302679bbb9149bb01873
+      size: 7380
+    - path: utils/odds.py
+      hash: md5
+      md5: ba4cd182741ca5eed9485a44d2381c72
+      size: 9176
+    params:
+      config.py:
+        DIVISIONS:
+        - women's strawweight
+        - women's flyweight
+        - women's bantamweight
+        - women's featherweight
+        - flyweight
+        - bantamweight
+        - featherweight
+        - lightweight
+        - welterweight
+        - middleweight
+        - light heavyweight
+        - heavyweight
+        DIV_REACH_STD:
+          bantamweight: 5.89
+          catch weight: 9.87
+          featherweight: 5.49
+          flyweight: 5.78
+          heavyweight: 6.84
+          light heavyweight: 6.44
+          lightweight: 5.69
+          middleweight: 6.0
+          welterweight: 6.5
+          women's bantamweight: 4.77
+          women's featherweight: 5.34
+          women's flyweight: 5.64
+          women's strawweight: 5.78
+        DIV_REACH_STD_FALLBACK: 6.5
+        DIV_SPLM_STD:
+          bantamweight: 1.62
+          catch weight: 2.04
+          featherweight: 1.89
+          flyweight: 1.55
+          heavyweight: 2.18
+          light heavyweight: 1.79
+          lightweight: 2.13
+          middleweight: 2.31
+          welterweight: 2.41
+          women's bantamweight: 1.63
+          women's featherweight: 2.07
+          women's flyweight: 1.64
+          women's strawweight: 1.47
+        DIV_SPLM_STD_FALLBACK: 2.0
+        EWMA_SPAN: 5
+        FINISH_METHOD_MAP:
+          Decision - Unanimous: 0
+          Decision - Split: 0
+          Decision - Majority: 0
+          KO/TKO: 1
+          TKO - Doctor's Stoppage: 1
+          Could Not Continue: 1
+          Submission: 2
+        GLICKO_START_R: 1500
+        GLICKO_START_RD: 350.0
+        GLICKO_START_SIGMA: 0.06
+        GLICKO_TAU: 0.5
+        K_FACTOR_NORMAL: 32
+        K_FACTOR_PROVISIONAL: 90
+        LEAGUE_DEF:
+          str_def: 55.9925
+          td_def: 65.9923
+          head_def: 64.8425
+          body_def: 33.2334
+          dist_def: 62.7042
+        NAME_ALIASES:
+          alekander volkov: Alexander Volkov
+          caludia gadelha: Claudia Gadelha
+          caludio puelles: Claudio Puelles
+          krzystof jotko: Krzysztof Jotko
+          vincente luque: Vicente Luque
+          isabela de pauda: Isabela de Padua
+          ode obsourne: Ode Osbourne
+          youssef zalel: Youssef Zalal
+          zhalgas zhamagulov: Zhalgas Zhumagulov
+          nina ansaroff: Nina Nunes
+          ariane lipski: Ariane Carnelossi
+          brianna van buren: Brianna Fortino
+          ulka sasaki: Yuta Sasaki
+          roberto sanchez: Robert Sanchez
+          cheyanne buys: Cheyanne Vlismas
+          joanne calderwood: Joanne Wood
+          katlyn chookagian: Katlyn Cerminara
+          michelle waterson: Michelle Waterson-Gomez
+          tecia torres: Tecia Pennington
+          cris cyborg: Cristiane Justino
+          mirko cro cop: Mirko Filipovic
+          rampage jackson: Quinton Jackson
+          minotauro nogueira: Antonio Rodrigo Nogueira
+          patricio freire: Patricio Pitbull
+          weili zhang: Zhang Weili
+          tiequan zhang: Zhang Tiequan
+          na liang: Liang Na
+          aori qileng: Aoriqileng
+          rong zhu: Rongzhu
+          su mudaerji: Sumudaerji
+          wuliji buren: Wulijiburen
+          heili alateng: Alatengheili
+          an ying wang: Anying Wang
+          seohee ham: Seo Hee Ham
+          da un jung: Da Woon Jung
+          da-un jung: Da Woon Jung
+          jun yong park: JunYong Park
+          chanmi jeon: Chan-Mi Jeon
+          roldan sangcha-an: Roldan Sangcha'an
+          alex munoz: Alexander Munoz
+          alexandra albu: Aleksandra Albu
+          ali qaisi: Ali AlQaisi
+          benny alloway: Ben Alloway
+          bradley scott: Brad Scott
+          carlo pedersoli: Carlo Pedersoli Jr.
+          costas philippou: Constantinos Philippou
+          grigorii popov: Grigory Popov
+          heather jo clark: Heather Clark
+          ian garry: Ian Machado Garry
+          jim crute: Jimmy Crute
+          jimmy wallhead: Jim Wallhead
+          joshua culibao: Josh Culibao
+          joshua sampo: Josh Sampo
+          kai kamaka: Kai Kamaka III
+          kai kamaka iii: Kai Kamaka
+          kai kara france: Kai Kara-France
+          luci pudilova: Lucie Pudilova
+          montserrat conejo: Montserrat Conejo Ruiz
+          montserrat rendon: Montse Rendon
+          nico musoke: Nicholas Musoke
+          peter yan: Petr Yan
+          philip rowe: Phil Rowe
+          phillip hawes: Phil Hawes
+          rick glenn: Ricky Glenn
+          rob whiteford: Robert Whiteford
+          waldo cortes-acosta: Waldo Cortes Acosta
+          zachary reese: Zach Reese
+          bobby green: King Green
+          yana kunitskaya: Yana Santos
+          veronica macedo: Veronica Hardy
+          liu pingyuan: Pingyuan Liu
+          danaa batgerel: Batgerel Danaa
+          mizuki inoue: Mizuki
+          polo reyes: Marco Polo Reyes
+          elizeu dos santos: Elizeu Zaleski dos Santos
+          rocco martin: Anthony Rocco Martin
+          raphael pessoa nunes: Raphael Pessoa
+          alvaro herrera: Alvaro Herrera Mendoza
+          luiz garagorri: Eduardo Garagorri
+          kalinn williams: Khaos Williams
+          omar antonio morales ferrer: Omar Morales
+          tim johnson: Timothy Johnson
+        PROVISIONAL_LIMIT: 3
+        RECENT_FORM_WINDOW: 3
+        SOS_WINDOW: 5
+        STARTING_ELO: 1400
+        TRAJECTORY_WINDOW: 5
+    outs:
+    - path: db/ufc_v2.db
+      hash: md5
+      md5: edbae3c68c4bf1c004152593db53df17
+      size: 11317248
+    - path: raw_data/ufc-master.csv
+      hash: md5
+      md5: 4538577df6cc32e4bc2a4d7a518c05cb
+      size: 9871270
+  features:
+    cmd: python ml/ML_data_preparation_v1.py
+    deps:
+    - path: db/ufc_ufcstats.db
+      hash: md5
+      md5: a66930cb2746c565db13643d2af15d90
+      size: 30994432
+    - path: db/ufc_v2.db
+      hash: md5
+      md5: edbae3c68c4bf1c004152593db53df17
+      size: 11317248
+    - path: ml/ML_data_preparation_v1.py
+      hash: md5
+      md5: 58b28fec8ea115071476816aecc47096
+      size: 23070
+    - path: ml/pre_ufc.py
+      hash: md5
+      md5: e16552ee448ac9b11c830fc06850b07e
+      size: 23540
+    - path: ml/shrinkage.py
+      hash: md5
+      md5: d1f89f846ef4f66498e6c48ee19cc39f
+      size: 13340
+    - path: ml/shrinkage_div_priors.py
+      hash: md5
+      md5: 35af81b9de705804d6cd280f0fa3a685
+      size: 11558
+    params:
+      config.py:
+        DIVISIONS:
+        - women's strawweight
+        - women's flyweight
+        - women's bantamweight
+        - women's featherweight
+        - flyweight
+        - bantamweight
+        - featherweight
+        - lightweight
+        - welterweight
+        - middleweight
+        - light heavyweight
+        - heavyweight
+        DIV_REACH_STD:
+          bantamweight: 5.89
+          catch weight: 9.87
+          featherweight: 5.49
+          flyweight: 5.78
+          heavyweight: 6.84
+          light heavyweight: 6.44
+          lightweight: 5.69
+          middleweight: 6.0
+          welterweight: 6.5
+          women's bantamweight: 4.77
+          women's featherweight: 5.34
+          women's flyweight: 5.64
+          women's strawweight: 5.78
+        DIV_REACH_STD_FALLBACK: 6.5
+        DIV_SPLM_STD:
+          bantamweight: 1.62
+          catch weight: 2.04
+          featherweight: 1.89
+          flyweight: 1.55
+          heavyweight: 2.18
+          light heavyweight: 1.79
+          lightweight: 2.13
+          middleweight: 2.31
+          welterweight: 2.41
+          women's bantamweight: 1.63
+          women's featherweight: 2.07
+          women's flyweight: 1.64
+          women's strawweight: 1.47
+        DIV_SPLM_STD_FALLBACK: 2.0
+        FINISH_INV_STATS:
+        - ko_rate
+        - sub_rate
+        - dec_rate
+        - ko_vuln
+        - kd_received
+        - ewma_kd_received
+        - splm
+        - sapm
+        - td_avg
+        - avg_sub_att
+        - ewma_sub_att
+        - ewma_ctrl_r1
+        - str_def
+        - td_def
+        - recent_finish_rate
+        - win_by_ko
+        - win_by_sub
+        - total_rounds_fought
+        MIN_FIGHT_DATE: '2018-01-01'
+        SHRINK_BY_DIVISION: true
+        SHRINK_K: 6.0
+        SHRINK_PER_STAT: false
+    outs:
+    - path: ml/ufc_ml_data_v1.csv
+      hash: md5
+      md5: 20c0b79768e80c106abab981627001f1
+      size: 6589924
+    - path: ml/ufc_ml_data_v1.settings.joblib
+      hash: md5
+      md5: 2bc465789d99edebf9d05d941accc991
+      size: 77
+  train:
+    cmd:
+    - python ml/train_v1_models.py
+    - python ml/train_v1_models.py --prod
+    - python ml/finish_type_model.py
+    - python ml/finish_type_model.py --prod
+    deps:
+    - path: db/ufc_v2.db
+      hash: md5
+      md5: edbae3c68c4bf1c004152593db53df17
+      size: 11317248
+    - path: ml/ML_data_preparation_v1.py
+      hash: md5
+      md5: 58b28fec8ea115071476816aecc47096
+      size: 23070
+    - path: ml/calibration.py
+      hash: md5
+      md5: 76e56d1905e1893cf40b5f2801480cea
+      size: 2283
+    - path: ml/finish_type_model.py
+      hash: md5
+      md5: 8753075151db320420b0555311a089c0
+      size: 10567
+    - path: ml/purged_cv.py
+      hash: md5
+      md5: fcf0292b9bc7195198ebeb9cc1fc382f
+      size: 2473
+    - path: ml/pytorch_mlp.py
+      hash: md5
+      md5: 019becb3860eb1a027d96bd169b7149c
+      size: 5872
+    - path: ml/shrinkage.py
+      hash: md5
+      md5: d1f89f846ef4f66498e6c48ee19cc39f
+      size: 13340
+    - path: ml/train_v1_models.py
+      hash: md5
+      md5: 6e6da90b992c83420fc209202e60c1b1
+      size: 44054
+    - path: ml/ufc_ml_data_v1.csv
+      hash: md5
+      md5: 20c0b79768e80c106abab981627001f1
+      size: 6589924
+    - path: ml/ufc_ml_data_v1.settings.joblib
+      hash: md5
+      md5: 2bc465789d99edebf9d05d941accc991
+      size: 77
+    params:
+      config.py:
+        EXCLUDED_FEATURES:
+        - date_diff
+        - outcome_diff
+        - age_diff
+        - glicko_diff
+        - glicko_rd_diff
+        - str_def_diff
+        - sos_diff
+        - ufc_experience_diff
+        - reach_div_norm_diff
+        - reach_ratio_diff
+        - splm_div_norm_diff
+        - grapple_ratio_diff
+        - striker_vs_wrestler
+        - wrestler_vs_striker
+        - win_by_ko_diff
+        - win_by_sub_diff
+        - win_by_dec_unanimous_diff
+        - career_reversals_diff
+        - ewma_reversals_diff
+        - ewma_reversals_r1_diff
+        - southpaw_adv_diff
+        - both_southpaw
+        - title_fight
+        - td_acc_slope_diff
+        - splm_slope_diff
+        - avg_td_pct_diff
+        - ground_def_diff
+        - ext_wins_diff
+        - ext_losses_diff
+        - ext_ko_losses_diff
+        - ext_win_streak_diff
+        - ext_named_promo_fights_diff
+        - pro_days_since_last_diff
+        - ext_win_opp_elo_diff
+        - ext_opp_win_rate_diff
+        FINISH_INV_STATS:
+        - ko_rate
+        - sub_rate
+        - dec_rate
+        - ko_vuln
+        - kd_received
+        - ewma_kd_received
+        - splm
+        - sapm
+        - td_avg
+        - avg_sub_att
+        - ewma_sub_att
+        - ewma_ctrl_r1
+        - str_def
+        - td_def
+        - recent_finish_rate
+        - win_by_ko
+        - win_by_sub
+        - total_rounds_fought
+        FINISH_XGB_PARAMS:
+          n_estimators: 150
+          learning_rate: 0.03
+          max_depth: 2
+          min_child_weight: 20
+          subsample: 0.8
+          colsample_bytree: 0.8
+        LGBM_PARAMS:
+          n_estimators: 563
+          learning_rate: 0.010007
+          max_depth: 4
+          num_leaves: 122
+          subsample: 0.7463
+          colsample_bytree: 0.9553
+          reg_alpha: 0.9506
+          reg_lambda: 1.6967
+        LR_PARAMS:
+          C: 0.002849
+          solver: lbfgs
+          max_iter: 888
+          class_weight: balanced
+        MLP_PARAMS:
+          hidden_sizes:
+          - 64
+          - 64
+          dropout: 0.4775
+          lr: 0.004388
+          weight_decay: 0.004476
+          batch_size: 64
+          max_epochs: 300
+          patience: 20
+          batch_norm: false
+        RANDOM_STATE: 42
+        RF_PARAMS:
+          n_estimators: 323
+          max_depth: 10
+          min_samples_split: 7
+          min_samples_leaf: 10
+          max_features: sqrt
+          class_weight:
+        SAMPLE_WEIGHT_ALPHA: 0.01
+        SAMPLE_WEIGHT_BETA: 1.5
+        TRAIN_TEST_SPLIT: 0.8
+        XGB_PARAMS:
+          n_estimators: 674
+          learning_rate: 0.011268
+          max_depth: 2
+          subsample: 0.7935
+          colsample_bytree: 0.4755
+          min_child_weight: 8
+          gamma: 1.6109
+          reg_alpha: 0.3191
+          reg_lambda: 2.6403
+    outs:
+    - path: models_v1
+      hash: md5
+      md5: f3834f83d184edc3dc41386dc00ebfc4.dir
+      size: 10065150
+      nfiles: 16
+    - path: models_v1_prod
+      hash: md5
+      md5: b3fe077dc0e76acd7d234cdc746bf855.dir
+      size: 12893816
+      nfiles: 16
+  evaluate:
+    cmd: python scripts/backtest_v1.py --from-year 2025 --metrics 
+      metrics/backtest.json
+    deps:
+    - path: db/ufc_v2.db
+      hash: md5
+      md5: edbae3c68c4bf1c004152593db53df17
+      size: 11317248
+    - path: ml/calibration.py
+      hash: md5
+      md5: 76e56d1905e1893cf40b5f2801480cea
+      size: 2283
+    - path: ml/shrinkage.py
+      hash: md5
+      md5: d1f89f846ef4f66498e6c48ee19cc39f
+      size: 13340
+    - path: ml/ufc_ml_data_v1.csv
+      hash: md5
+      md5: 20c0b79768e80c106abab981627001f1
+      size: 6589924
+    - path: ml/ufc_ml_data_v1.settings.joblib
+      hash: md5
+      md5: 2bc465789d99edebf9d05d941accc991
+      size: 77
+    - path: models_v1
+      hash: md5
+      md5: f3834f83d184edc3dc41386dc00ebfc4.dir
+      size: 10065150
+      nfiles: 16
+    - path: scripts/backtest_v1.py
+      hash: md5
+      md5: 21ff566d7b80fdfe49cf9e778ccef068
+      size: 16486
+    outs:
+    - path: metrics/backtest.json
+      hash: md5
+      md5: d1930e48c02f04c7061b10996ec5525f
+      size: 520
+  validate:
+    cmd: python scripts/validate_prod_retrain.py --report 
+      metrics/prod_validation.json --shadow-history 
+      analytics/reports/prod_v2_shadow.csv
+    deps:
+    - path: db/ufc_v2.db
+      hash: md5
+      md5: edbae3c68c4bf1c004152593db53df17
+      size: 11317248
+    - path: ml/ML_data_preparation_v1.py
+      hash: md5
+      md5: 58b28fec8ea115071476816aecc47096
+      size: 23070
+    - path: ml/calibration.py
+      hash: md5
+      md5: 76e56d1905e1893cf40b5f2801480cea
+      size: 2283
+    - path: ml/purged_cv.py
+      hash: md5
+      md5: fcf0292b9bc7195198ebeb9cc1fc382f
+      size: 2473
+    - path: ml/pytorch_mlp.py
+      hash: md5
+      md5: 019becb3860eb1a027d96bd169b7149c
+      size: 5872
+    - path: ml/shrinkage.py
+      hash: md5
+      md5: d1f89f846ef4f66498e6c48ee19cc39f
+      size: 13340
+    - path: ml/train_v1_models.py
+      hash: md5
+      md5: 6e6da90b992c83420fc209202e60c1b1
+      size: 44054
+    - path: ml/ufc_ml_data_v1.csv
+      hash: md5
+      md5: 20c0b79768e80c106abab981627001f1
+      size: 6589924
+    - path: ml/ufc_ml_data_v1.settings.joblib
+      hash: md5
+      md5: 2bc465789d99edebf9d05d941accc991
+      size: 77
+    - path: models_v1_prod
+      hash: md5
+      md5: b3fe077dc0e76acd7d234cdc746bf855.dir
+      size: 12893816
+      nfiles: 16
+    - path: scripts/backtest_v1.py
+      hash: md5
+      md5: 21ff566d7b80fdfe49cf9e778ccef068
+      size: 16486
+    - path: scripts/validate_prod_retrain.py
+      hash: md5
+      md5: f0d950caa987658355d461d187315408
+      size: 20646
+    params:
+      config.py:
+        EXCLUDED_FEATURES:
+        - date_diff
+        - outcome_diff
+        - age_diff
+        - glicko_diff
+        - glicko_rd_diff
+        - str_def_diff
+        - sos_diff
+        - ufc_experience_diff
+        - reach_div_norm_diff
+        - reach_ratio_diff
+        - splm_div_norm_diff
+        - grapple_ratio_diff
+        - striker_vs_wrestler
+        - wrestler_vs_striker
+        - win_by_ko_diff
+        - win_by_sub_diff
+        - win_by_dec_unanimous_diff
+        - career_reversals_diff
+        - ewma_reversals_diff
+        - ewma_reversals_r1_diff
+        - southpaw_adv_diff
+        - both_southpaw
+        - title_fight
+        - td_acc_slope_diff
+        - splm_slope_diff
+        - avg_td_pct_diff
+        - ground_def_diff
+        - ext_wins_diff
+        - ext_losses_diff
+        - ext_ko_losses_diff
+        - ext_win_streak_diff
+        - ext_named_promo_fights_diff
+        - pro_days_since_last_diff
+        - ext_win_opp_elo_diff
+        - ext_opp_win_rate_diff
+        LGBM_PARAMS:
+          n_estimators: 563
+          learning_rate: 0.010007
+          max_depth: 4
+          num_leaves: 122
+          subsample: 0.7463
+          colsample_bytree: 0.9553
+          reg_alpha: 0.9506
+          reg_lambda: 1.6967
+        LR_PARAMS:
+          C: 0.002849
+          solver: lbfgs
+          max_iter: 888
+          class_weight: balanced
+        MLP_PARAMS:
+          hidden_sizes:
+          - 64
+          - 64
+          dropout: 0.4775
+          lr: 0.004388
+          weight_decay: 0.004476
+          batch_size: 64
+          max_epochs: 300
+          patience: 20
+          batch_norm: false
+        RANDOM_STATE: 42
+        RF_PARAMS:
+          n_estimators: 323
+          max_depth: 10
+          min_samples_split: 7
+          min_samples_leaf: 10
+          max_features: sqrt
+          class_weight:
+        SAMPLE_WEIGHT_ALPHA: 0.01
+        SAMPLE_WEIGHT_BETA: 1.5
+        TRAIN_TEST_SPLIT: 0.8
+        XGB_PARAMS:
+          n_estimators: 674
+          learning_rate: 0.011268
+          max_depth: 2
+          subsample: 0.7935
+          colsample_bytree: 0.4755
+          min_child_weight: 8
+          gamma: 1.6109
+          reg_alpha: 0.3191
+          reg_lambda: 2.6403
+    outs:
+    - path: analytics/reports/prod_v2_shadow.csv
+      hash: md5
+      md5: a88f924e331ef61620ac2c5600cb83da
+      size: 13304
+    - path: metrics/prod_validation.json
+      hash: md5
+      md5: fad2bbaec615dd95374facd563098080
+      size: 2196
+  parity:
+    cmd: python scripts/check_live_parity.py --events 4 --min-match 0.9 --report
+      metrics/parity.json
+    deps:
+    - path: db/ufc_ufcstats.db
+      hash: md5
+      md5: a66930cb2746c565db13643d2af15d90
+      size: 30994432
+    - path: db/ufc_v2.db
+      hash: md5
+      md5: edbae3c68c4bf1c004152593db53df17
+      size: 11317248
+    - path: ml/ELO_calculator.py
+      hash: md5
+      md5: 0b6f49b072c96b583dc253b7db1d66c2
+      size: 23480
+    - path: ml/adj_performance.py
+      hash: md5
+      md5: 1795620e166b1073cda577158e932578
+      size: 7815
+    - path: ml/calibration.py
+      hash: md5
+      md5: 76e56d1905e1893cf40b5f2801480cea
+      size: 2283
+    - path: ml/opp_adjusted_defense.py
+      hash: md5
+      md5: ace821a315d9385ffea9a868e114e19e
+      size: 5633
+    - path: ml/pre_ufc.py
+      hash: md5
+      md5: e16552ee448ac9b11c830fc06850b07e
+      size: 23540
+    - path: ml/shrinkage.py
+      hash: md5
+      md5: d1f89f846ef4f66498e6c48ee19cc39f
+      size: 13340
+    - path: ml/shrinkage_div_priors.py
+      hash: md5
+      md5: 35af81b9de705804d6cd280f0fa3a685
+      size: 11558
+    - path: ml/ufc_ml_data_v1.csv
+      hash: md5
+      md5: 20c0b79768e80c106abab981627001f1
+      size: 6589924
+    - path: models_v1_prod
+      hash: md5
+      md5: b3fe077dc0e76acd7d234cdc746bf855.dir
+      size: 12893816
+      nfiles: 16
+    - path: predict.py
+      hash: md5
+      md5: d0609209aac8acf82191fd7b7b4689ee
+      size: 106980
+    - path: raw_data/espn_career_fights.csv
+      hash: md5
+      md5: c9e35c22cb019c91ae7ddafb83055a30
+      size: 2631258
+    - path: raw_data/espn_dwcs_fights.csv
+      hash: md5
+      md5: a2c55988d02c5b6b17c57e0b1b4494d0
+      size: 249281
+    - path: raw_data/espn_fighter_map.csv
+      hash: md5
+      md5: 61b3bd94971c8e6298ddd5ec76681613
+      size: 65352
+    - path: raw_data/espn_opponent_bouts.csv
+      hash: md5
+      md5: 4b4c4cd9f5ea3dc3d840aba264371d45
+      size: 2682697
+    - path: raw_data/rankings_history.csv
+      hash: md5
+      md5: deeb3fd447efdcaa5e6f8529dc4af1b7
+      size: 4525384
+    - path: scripts/check_live_parity.py
+      hash: md5
+      md5: d440a994e67d4c179763f768c563942e
+      size: 8221
+    outs:
+    - path: metrics/parity.json
+      hash: md5
+      md5: 6208edd54156bfdd4a5440cc0ea6a0e7
+      size: 143
