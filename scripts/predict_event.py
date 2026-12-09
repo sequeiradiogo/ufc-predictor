@@ -26,6 +26,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from config import DB_PATH, DB_V1_PATH, MODELS_V1_DIR, MODELS_V1_PROD_DIR, FINISH_CLASS_NAMES
+from ml.pre_ufc import missing_inputs as missing_pre_ufc_inputs
 from predict import compute_prediction
 from scrapers.ufcstats import scrape_upcoming_event
 from utils.logger import get_logger
@@ -578,6 +579,12 @@ def main() -> None:
         sys.exit(1)
 
     _models_dir = MODELS_V1_PROD_DIR if _prod_ready else MODELS_V1_DIR
+
+    missing = missing_pre_ufc_inputs()
+    if missing:
+        print("[ERROR]  Missing " + ", ".join(p.name for p in missing) + ": the pre-UFC features would "
+              "silently be 0. Run: dvc pull " + " ".join(f"raw_data/{p.name}" for p in missing))
+        sys.exit(1)
 
     conn    = sqlite3.connect(str(DB_PATH))
     results = []

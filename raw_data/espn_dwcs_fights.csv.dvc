@@ -1,0 +1,5 @@
+outs:
+- md5: a2c55988d02c5b6b17c57e0b1b4494d0
+  size: 249281
+  hash: md5
+  path: espn_dwcs_fights.csv

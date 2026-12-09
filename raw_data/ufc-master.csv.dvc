@@ -1,0 +1,5 @@
+outs:
+- md5: 4538577df6cc32e4bc2a4d7a518c05cb
+  size: 9871270
+  hash: md5
+  path: ufc-master.csv

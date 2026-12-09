@@ -1,0 +1,5 @@
+outs:
+- md5: 61b3bd94971c8e6298ddd5ec76681613
+  size: 65352
+  hash: md5
+  path: espn_fighter_map.csv
